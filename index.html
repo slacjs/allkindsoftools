@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>My Apps</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #131b2c;
+      --surface-hover: #182238;
+      --border: rgba(255, 255, 255, 0.08);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-red: #ef4444;
+      --accent-red-glow: rgba(239, 68, 68, 0.25);
+      --accent-teal: #10b981;
+      --accent-teal-glow: rgba(16, 185, 129, 0.25);
+      --accent-violet: #8b5cf6;
+      --accent-violet-glow: rgba(139, 92, 246, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 20% 0%, rgba(239, 68, 68, 0.07) 0%, transparent 45%),
+        radial-gradient(circle at 80% 0%, rgba(16, 185, 129, 0.07) 0%, transparent 45%),
+        radial-gradient(circle at 50% 100%, rgba(139, 92, 246, 0.07) 0%, transparent 45%);
+      color: var(--text-main);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: max(28px, calc(env(safe-area-inset-top) + 16px)) 16px max(24px, env(safe-area-inset-bottom));
+    }
+
+    @media (min-width: 600px) {
+      body {
+        padding-top: 40px;
+      }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+    }
+
+    /* Always 2 columns across on both phone and PC */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (min-width: 600px) {
+      .grid {
+        gap: 20px;
+      }
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-height: 158px;
+      padding: 24px 16px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      text-decoration: none;
+      color: var(--text-main);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      transition:
+        transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+      cursor: pointer;
+    }
+
+    @media (min-width: 600px) {
+      .card {
+        min-height: 180px;
+        padding: 32px 24px;
+        border-radius: 26px;
+      }
+    }
+
+    .card:active {
+      transform: scale(0.97);
+    }
+
+    .icon-wrap {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+
+    .icon-wrap svg {
+      width: 30px;
+      height: 30px;
+    }
+
+    .card:hover .icon-wrap {
+      transform: scale(1.08);
+    }
+
+    .card-title {
+      font-size: clamp(1.05rem, 3vw, 1.25rem);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .card-file {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: -8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Red accent for Flags */
+    .card--red .icon-wrap {
+      background: rgba(239, 68, 68, 0.14);
+      color: var(--accent-red);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+    }
+
+    .card--red:hover,
+    .card--red:focus-visible {
+      background-color: var(--surface-hover);
+      border-color: rgba(239, 68, 68, 0.55);
+      box-shadow: 0 12px 32px var(--accent-red-glow), 0 4px 12px rgba(0, 0, 0, 0.4);
+      transform: translateY(-3px);
+      outline: none;
+    }
+
+    /* Emerald/Teal accent for Training */
+    .card--teal .icon-wrap {
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--accent-teal);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    .card--teal:hover,
+    .card--teal:focus-visible {
+      background-color: var(--surface-hover);
+      border-color: rgba(16, 185, 129, 0.55);
+      box-shadow: 0 12px 32px var(--accent-teal-glow), 0 4px 12px rgba(0, 0, 0, 0.4);
+      transform: translateY(-3px);
+      outline: none;
+    }
+
+    /* Violet/Indigo accent for Anagram */
+    .card--violet .icon-wrap {
+      background: rgba(139, 92, 246, 0.14);
+      color: var(--accent-violet);
+      border: 1px solid rgba(139, 92, 246, 0.25);
+    }
+
+    .card--violet:hover,
+    .card--violet:focus-visible {
+      background-color: var(--surface-hover);
+      border-color: rgba(139, 92, 246, 0.55);
+      box-shadow: 0 12px 32px var(--accent-violet-glow), 0 4px 12px rgba(0, 0, 0, 0.4);
+      transform: translateY(-3px);
+      outline: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="grid" aria-label="App Links">
+      <!-- 1. Flags -->
+      <a href="flags.html" class="card card--red">
+        <div class="icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M5 3a1 1 0 0 1 1 1v1h12.382a1 1 0 0 1 .894 1.447L17.276 10.5l2 4.053A1 1 0 0 1 18.382 16H6v5a1 1 0 1 1-2 0V4a1 1 0 0 1 1-1z" />
+          </svg>
+        </div>
+        <span class="card-title">Flags</span>
+        <span class="card-file">flags.html</span>
+      </a>
+
+      <!-- 2. Training -->
+      <a href="training.html" class="card card--teal">
+        <div class="icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6.5 6.5h2v11h-2z" />
+            <path d="M15.5 6.5h2v11h-2z" />
+            <path d="M3.5 9h3v6h-3z" />
+            <path d="M17.5 9h3v6h-3z" />
+            <path d="M8.5 12h7" />
+          </svg>
+        </div>
+        <span class="card-title">Training</span>
+        <span class="card-file">training.html</span>
+      </a>
+
+      <!-- 3. Anagram -->
+      <a href="anagram.html" class="card card--violet">
+        <div class="icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2.5" y="4" width="8.5" height="8.5" rx="2" transform="rotate(-8 6.75 8.25)" />
+            <text x="6.75" y="10.2" text-anchor="middle" font-size="6" font-weight="800" fill="currentColor" stroke="none" transform="rotate(-8 6.75 8.25)">A</text>
+            <rect x="13" y="4.5" width="8.5" height="8.5" rx="2" transform="rotate(9 17.25 8.75)" />
+            <text x="17.25" y="10.8" text-anchor="middle" font-size="6" font-weight="800" fill="currentColor" stroke="none" transform="rotate(9 17.25 8.75)">Z</text>
+            <rect x="7.8" y="13.2" width="8.5" height="8.5" rx="2" transform="rotate(-4 12.05 17.45)" />
+            <text x="12.05" y="19.5" text-anchor="middle" font-size="6" font-weight="800" fill="currentColor" stroke="none" transform="rotate(-4 12.05 17.45)">B</text>
+          </svg>
+        </div>
+        <span class="card-title">Anagram</span>
+        <span class="card-file">anagram.html</span>
+      </a>
+
+      <!--
+        TO ADD MORE APPS LATER:
+        Copy and paste one of the <a> blocks above right here.
+        Change:
+          - href="your-app.html"
+          - class="card card--red" (or "card--teal" / "card--violet")
+          - the SVG icon inside .icon-wrap
+          - the text inside .card-title and .card-file
+        The 2-column grid will automatically wrap new tiles beneath.
+      -->
+    </section>
+  </main>
+</body>
+</html>
