@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Anagram Wheel - Drag & Swipe</title>
+  <style>
+    * { 
+      box-sizing: border-box; 
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+    }
+    body {
+      background: #121214;
+      color: #f0f0f5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overscroll-behavior: none;
+    }
+    h1 { margin: 10px 0 15px; font-size: 1.6rem; text-align: center; color: #a5b4fc; }
+    
+    .input-section {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 15px;
+      width: 100%;
+      max-width: 320px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #333;
+      background: #1a1a1e;
+      color: #fff;
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      text-align: center;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    button {
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: none;
+      background: #6366f1;
+      color: #fff;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .btn-secondary { background: #27272a; color: #e4e4e7; }
+    
+    .wheel-container {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      margin: 10px auto 25px;
+      border-radius: 50%;
+      background: #1a1a1e;
+      border: 2px dashed #27272a;
+      touch-action: none;
+      -webkit-touch-callout: none;
+    }
+
+    svg.line-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    line {
+      stroke: #818cf8;
+      stroke-width: 8;
+      stroke-linecap: round;
+      opacity: 0.8;
+    }
+    
+    .letter-btn {
+      position: absolute;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #312e81;
+      color: white;
+      font-size: 1.4rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      border: 2px solid #4f46e5;
+      z-index: 2;
+      transition: background 0.15s, transform 0.15s, border-color 0.15s;
+    }
+    
+    .letter-btn.selected {
+      background: #6366f1;
+      border-color: #a5b4fc;
+      transform: translate(-50%, -50%) scale(1.15) !important;
+      box-shadow: 0 0 15px rgba(99, 102, 241, 0.6);
+    }
+    
+    .output-section {
+      text-align: center;
+      width: 100%;
+      max-width: 320px;
+    }
+    
+    .word-display {
+      font-size: 2.2rem;
+      font-weight: bold;
+      letter-spacing: 4px;
+      min-height: 3.2rem;
+      line-height: 3.2rem;
+      color: #38bdf8;
+      background: #1a1a1e;
+      border-radius: 12px;
+      padding: 0 10px;
+      margin-bottom: 15px;
+      border: 1px solid #27272a;
+    }
+
+    .instructions {
+      font-size: 0.85rem;
+      color: #71717a;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Anagram Wheel</h1>
+
+  <div class="input-section">
+    <input type="text" id="lettersInput" placeholder="TYPE LETTERS" maxlength="12" value="TRAIN">
+    <button onclick="buildWheel()">Go</button>
+  </div>
+
+  <div class="instructions">Drag across letters to spell a word</div>
+
+  <div class="wheel-container" id="wheel">
+    <svg class="line-overlay" id="svgLines"></svg>
+  </div>
+
+  <div class="output-section">
+    <div class="word-display" id="wordDisplay">_</div>
+    <button class="btn-secondary" onclick="shuffleWheel()">🔀 Shuffle</button>
+  </div>
+
+  <script>
+    let currentLetters = [];
+    let letterNodes = [];
+    let selectedIndices = [];
+    let isDragging = false;
+    let audioCtx = null;
+
+    window.onload = () => buildWheel();
+
+    // HAPTIC & AUDIO FEEDBACK
+    function triggerFeedback() {
+      // 1. Mobile Vibration (where supported)
+      if (navigator.vibrate) {
+        try { navigator.vibrate(10); } catch(e) {}
+      }
+
+      // 2. Web Audio Click (Universal physical feel for iPhone & PC)
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.03);
+        
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.03);
+        
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.03);
+      } catch(e) {}
+    }
+
+    function buildWheel() {
+      const input = document.getElementById('lettersInput').value.trim().toUpperCase();
+      if (!input) return;
+
+      currentLetters = input.replace(/[^A-Z]/g, '').split('');
+      resetSelection();
+      renderWheel();
+    }
+
+    function renderWheel() {
+      const wheel = document.getElementById('wheel');
+      const oldBtns = wheel.querySelectorAll('.letter-btn');
+      oldBtns.forEach(btn => btn.remove());
+      
+      letterNodes = [];
+
+      const count = currentLetters.length;
+      if (count === 0) return;
+
+      const radius = 100;
+      const centerX = 140;
+      const centerY = 140;
+
+      currentLetters.forEach((char, index) => {
+        const angle = (index / count) * 2 * Math.PI - (Math.PI / 2);
+        const x = centerX + radius * Math.cos(angle);
+        const y = centerY + radius * Math.sin(angle);
+
+        const btn = document.createElement('div');
+        btn.className = 'letter-btn';
+        btn.innerText = char;
+        btn.dataset.index = index;
+        btn.dataset.x = x;
+        btn.dataset.y = y;
+        btn.style.left = `${x}px`;
+        btn.style.top = `${y}px`;
+        btn.style.transform = 'translate(-50%, -50%)';
+
+        wheel.appendChild(btn);
+        letterNodes.push(btn);
+      });
+    }
+
+    const wheelContainer = document.getElementById('wheel');
+
+    wheelContainer.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+
+    function handlePointerDown(e) {
+      if (e.target.releasePointerCapture) {
+        try { e.target.releasePointerCapture(e.pointerId); } catch(err) {}
+      }
+
+      const index = getNearestNodeIndex(e.clientX, e.clientY);
+      if (index !== -1) {
+        isDragging = true;
+        resetSelection();
+        selectNode(index);
+      }
+    }
+
+    function handlePointerMove(e) {
+      if (!isDragging) return;
+
+      const index = getNearestNodeIndex(e.clientX, e.clientY);
+      
+      if (index !== -1) {
+        // Backtracking
+        if (selectedIndices.length > 1 && selectedIndices[selectedIndices.length - 2] === index) {
+          deselectLastNode();
+        } 
+        // Adding next letter
+        else if (!selectedIndices.includes(index)) {
+          selectNode(index);
+        }
+      }
+
+      updateLines(e.clientX, e.clientY);
+    }
+
+    function handlePointerUp() {
+      if (isDragging) {
+        isDragging = false;
+        updateLines();
+      }
+    }
+
+    // Mathematical Proximity Hit-Test (35px tolerance radius)
+    function getNearestNodeIndex(clientX, clientY) {
+      const rect = wheelContainer.getBoundingClientRect();
+      const cursorX = clientX - rect.left;
+      const cursorY = clientY - rect.top;
+      
+      let closestIndex = -1;
+      let minDistance = 35; // Maximum pixel distance to trigger
+
+      letterNodes.forEach((node, index) => {
+        const nx = parseFloat(node.dataset.x);
+        const ny = parseFloat(node.dataset.y);
+        const dist = Math.hypot(cursorX - nx, cursorY - ny);
+        if (dist < minDistance) {
+          minDistance = dist;
+          closestIndex = index;
+        }
+      });
+
+      return closestIndex;
+    }
+
+    function selectNode(index) {
+      selectedIndices.push(index);
+      letterNodes[index].classList.add('selected');
+      triggerFeedback();
+      updateDisplay();
+    }
+
+    function deselectLastNode() {
+      const lastIndex = selectedIndices.pop();
+      letterNodes[lastIndex].classList.remove('selected');
+      triggerFeedback();
+      updateDisplay();
+    }
+
+    function updateDisplay() {
+      const word = selectedIndices.map(i => currentLetters[i]).join('');
+      document.getElementById('wordDisplay').innerText = word || '_';
+    }
+
+    function resetSelection() {
+      selectedIndices = [];
+      letterNodes.forEach(btn => btn.classList.remove('selected'));
+      document.getElementById('svgLines').innerHTML = '';
+      updateDisplay();
+    }
+
+    function updateLines(cursorX = null, cursorY = null) {
+      const svg = document.getElementById('svgLines');
+      svg.innerHTML = '';
+
+      for (let i = 0; i < selectedIndices.length - 1; i++) {
+        const nodeA = letterNodes[selectedIndices[i]];
+        const nodeB = letterNodes[selectedIndices[i + 1]];
+        
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", nodeA.dataset.x);
+        line.setAttribute("y1", nodeA.dataset.y);
+        line.setAttribute("x2", nodeB.dataset.x);
+        line.setAttribute("y2", nodeB.dataset.y);
+        svg.appendChild(line);
+      }
+
+      if (isDragging && cursorX !== null && cursorY !== null && selectedIndices.length > 0) {
+        const lastNode = letterNodes[selectedIndices[selectedIndices.length - 1]];
+        const rect = wheelContainer.getBoundingClientRect();
+        
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", lastNode.dataset.x);
+        line.setAttribute("y1", lastNode.dataset.y);
+        line.setAttribute("x2", cursorX - rect.left);
+        line.setAttribute("y2", cursorY - rect.top);
+        line.style.opacity = '0.4';
+        svg.appendChild(line);
+      }
+    }
+
+    function shuffleWheel() {
+      for (let i = currentLetters.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [currentLetters[i], currentLetters[j]] = [currentLetters[j], currentLetters[i]];
+      }
+      resetSelection();
+      renderWheel();
+    }
+
+    document.getElementById('lettersInput').addEventListener('keyup', function(e) {
+      if (e.key === 'Enter') buildWheel();
+    });
+  </script>
+</body>
+</html>
