@@ -3,21 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="My Apps" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
   <title>My Apps</title>
   <style>
     :root {
-      --bg: #0b0f19;
-      --surface: #131b2c;
-      --surface-hover: #182238;
-      --border: rgba(255, 255, 255, 0.08);
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-hover: #1c222b;
+      --border: rgba(240, 246, 252, 0.08);
+      --text-main: #f0f6fc;
+      --text-muted: #8b949e;
       --accent-red: #ef4444;
       --accent-red-glow: rgba(239, 68, 68, 0.25);
       --accent-teal: #10b981;
       --accent-teal-glow: rgba(16, 185, 129, 0.25);
       --accent-violet: #8b5cf6;
       --accent-violet-glow: rgba(139, 92, 246, 0.28);
+      --accent-amber: #f59e0b;
+      --accent-amber-glow: rgba(245, 158, 11, 0.28);
     }
 
     * {
@@ -30,10 +36,6 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
       background-color: var(--bg);
-      background-image:
-        radial-gradient(circle at 20% 0%, rgba(239, 68, 68, 0.07) 0%, transparent 45%),
-        radial-gradient(circle at 80% 0%, rgba(16, 185, 129, 0.07) 0%, transparent 45%),
-        radial-gradient(circle at 50% 100%, rgba(139, 92, 246, 0.07) 0%, transparent 45%);
       color: var(--text-main);
       min-height: 100vh;
       min-height: 100dvh;
@@ -181,6 +183,22 @@
       transform: translateY(-3px);
       outline: none;
     }
+
+    /* Amber/Gold accent for Picker */
+    .card--amber .icon-wrap {
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--accent-amber);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+    }
+
+    .card--amber:hover,
+    .card--amber:focus-visible {
+      background-color: var(--surface-hover);
+      border-color: rgba(245, 158, 11, 0.55);
+      box-shadow: 0 12px 32px var(--accent-amber-glow), 0 4px 12px rgba(0, 0, 0, 0.4);
+      transform: translateY(-3px);
+      outline: none;
+    }
   </style>
 </head>
 <body>
@@ -228,16 +246,21 @@
         <span class="card-file">anagram.html</span>
       </a>
 
-      <!--
-        TO ADD MORE APPS LATER:
-        Copy and paste one of the <a> blocks above right here.
-        Change:
-          - href="your-app.html"
-          - class="card card--red" (or "card--teal" / "card--violet")
-          - the SVG icon inside .icon-wrap
-          - the text inside .card-title and .card-file
-        The 2-column grid will automatically wrap new tiles beneath.
-      -->
+      <!-- 4. Picker -->
+      <a href="picker.html" class="card card--amber">
+        <div class="icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3.5" width="18" height="17" rx="3.5" />
+            <line x1="3" y1="9" x2="21" y2="9" stroke-opacity="0.45" />
+            <line x1="3" y1="15" x2="21" y2="15" stroke-opacity="0.45" />
+            <text x="12" y="13.8" text-anchor="middle" font-size="6.8" font-weight="800" fill="currentColor" stroke="none">7</text>
+            <text x="12" y="7.6" text-anchor="middle" font-size="4.2" font-weight="700" fill="currentColor" fill-opacity="0.5" stroke="none">6</text>
+            <text x="12" y="19.2" text-anchor="middle" font-size="4.2" font-weight="700" fill="currentColor" fill-opacity="0.5" stroke="none">8</text>
+          </svg>
+        </div>
+        <span class="card-title">Picker</span>
+        <span class="card-file">picker.html</span>
+      </a>
     </section>
   </main>
 </body>
