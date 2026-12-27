@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1117" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="My Apps" />
@@ -16,6 +17,7 @@
       --border: rgba(240, 246, 252, 0.08);
       --text-main: #f0f6fc;
       --text-muted: #8b949e;
+
       --accent-red: #ef4444;
       --accent-red-glow: rgba(239, 68, 68, 0.25);
       --accent-teal: #10b981;
@@ -24,6 +26,14 @@
       --accent-violet-glow: rgba(139, 92, 246, 0.28);
       --accent-amber: #f59e0b;
       --accent-amber-glow: rgba(245, 158, 11, 0.28);
+      --accent-sky: #38bdf8;
+      --accent-sky-glow: rgba(56, 189, 248, 0.25);
+      --accent-blue: #3b82f6;
+      --accent-blue-glow: rgba(59, 130, 246, 0.25);
+      --accent-cyan: #22d3ee;
+      --accent-cyan-glow: rgba(34, 211, 238, 0.25);
+      --accent-rose: #f43f5e;
+      --accent-rose-glow: rgba(244, 63, 94, 0.25);
     }
 
     * {
@@ -43,7 +53,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      padding: max(28px, calc(env(safe-area-inset-top) + 16px)) 16px max(24px, env(safe-area-inset-bottom));
+      padding: max(28px, calc(env(safe-area-inset-top) + 16px)) 16px max(32px, env(safe-area-inset-bottom));
     }
 
     @media (min-width: 600px) {
@@ -57,7 +67,7 @@
       max-width: 720px;
     }
 
-    /* Always 2 columns across on both phone and PC */
+    /* 2 columns on mobile, scaling cleanly to 4 on wide screens */
     .grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -70,13 +80,22 @@
       }
     }
 
+    @media (min-width: 900px) {
+      .container {
+        max-width: 900px;
+      }
+      .grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
     .card {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 14px;
-      min-height: 158px;
+      min-height: 152px;
       padding: 24px 16px;
       background-color: var(--surface);
       border: 1px solid var(--border);
@@ -94,14 +113,14 @@
 
     @media (min-width: 600px) {
       .card {
-        min-height: 180px;
+        min-height: 176px;
         padding: 32px 24px;
         border-radius: 26px;
       }
     }
 
     .card:active {
-      transform: scale(0.97);
+      transform: scale(0.96);
     }
 
     .icon-wrap {
@@ -124,16 +143,10 @@
     }
 
     .card-title {
-      font-size: clamp(1.05rem, 3vw, 1.25rem);
+      font-size: clamp(1.02rem, 3vw, 1.2rem);
       font-weight: 700;
       letter-spacing: -0.01em;
-    }
-
-    .card-file {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      margin-top: -8px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      text-align: center;
     }
 
     /* Red accent for Flags */
@@ -142,7 +155,6 @@
       color: var(--accent-red);
       border: 1px solid rgba(239, 68, 68, 0.25);
     }
-
     .card--red:hover,
     .card--red:focus-visible {
       background-color: var(--surface-hover);
@@ -158,7 +170,6 @@
       color: var(--accent-teal);
       border: 1px solid rgba(16, 185, 129, 0.25);
     }
-
     .card--teal:hover,
     .card--teal:focus-visible {
       background-color: var(--surface-hover);
@@ -168,13 +179,12 @@
       outline: none;
     }
 
-    /* Violet/Indigo accent for Anagram */
+    /* Violet accent for Anagram */
     .card--violet .icon-wrap {
       background: rgba(139, 92, 246, 0.14);
       color: var(--accent-violet);
       border: 1px solid rgba(139, 92, 246, 0.25);
     }
-
     .card--violet:hover,
     .card--violet:focus-visible {
       background-color: var(--surface-hover);
@@ -184,18 +194,77 @@
       outline: none;
     }
 
-    /* Amber/Gold accent for Picker */
+    /* Amber accent for Picker */
     .card--amber .icon-wrap {
       background: rgba(245, 158, 11, 0.14);
       color: var(--accent-amber);
       border: 1px solid rgba(245, 158, 11, 0.25);
     }
-
     .card--amber:hover,
     .card--amber:focus-visible {
       background-color: var(--surface-hover);
       border-color: rgba(245, 158, 11, 0.55);
       box-shadow: 0 12px 32px var(--accent-amber-glow), 0 4px 12px rgba(0, 0, 0, 0.4);
+      transform: translateY(-3px);
+      outline: none;
+    }
+
+    /* Sky accent for Dice */
+    .card--sky .icon-wrap {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-sky);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+    .card--sky:hover,
+    .card--sky:focus-visible {
+      background-color: var(--surface-hover);
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 12px 32px var(--accent-sky-glow), 0 4px 12px rgba(0, 0, 0, 0.4);
+      transform: translateY(-3px);
+      outline: none;
+    }
+
+    /* Blue accent for QR Code */
+    .card--blue .icon-wrap {
+      background: rgba(59, 130, 246, 0.14);
+      color: var(--accent-blue);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+    }
+    .card--blue:hover,
+    .card--blue:focus-visible {
+      background-color: var(--surface-hover);
+      border-color: rgba(59, 130, 246, 0.55);
+      box-shadow: 0 12px 32px var(--accent-blue-glow), 0 4px 12px rgba(0, 0, 0, 0.4);
+      transform: translateY(-3px);
+      outline: none;
+    }
+
+    /* Cyan accent for Metronome */
+    .card--cyan .icon-wrap {
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+    }
+    .card--cyan:hover,
+    .card--cyan:focus-visible {
+      background-color: var(--surface-hover);
+      border-color: rgba(34, 211, 238, 0.55);
+      box-shadow: 0 12px 32px var(--accent-cyan-glow), 0 4px 12px rgba(0, 0, 0, 0.4);
+      transform: translateY(-3px);
+      outline: none;
+    }
+
+    /* Rose accent for Spy Game */
+    .card--rose .icon-wrap {
+      background: rgba(244, 63, 94, 0.14);
+      color: var(--accent-rose);
+      border: 1px solid rgba(244, 63, 94, 0.25);
+    }
+    .card--rose:hover,
+    .card--rose:focus-visible {
+      background-color: var(--surface-hover);
+      border-color: rgba(244, 63, 94, 0.55);
+      box-shadow: 0 12px 32px var(--accent-rose-glow), 0 4px 12px rgba(0, 0, 0, 0.4);
       transform: translateY(-3px);
       outline: none;
     }
@@ -256,6 +325,64 @@
           </svg>
         </div>
         <span class="card-title">Picker</span>
+      </a>
+
+      <!-- 5. Dice -->
+      <a href="dice.html" class="card card--sky">
+        <div class="icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3.5" y="3.5" width="17" height="17" rx="3.5" />
+            <circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" stroke="none" />
+            <circle cx="15.5" cy="8.5" r="1.4" fill="currentColor" stroke="none" />
+            <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
+            <circle cx="8.5" cy="15.5" r="1.4" fill="currentColor" stroke="none" />
+            <circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <span class="card-title">Dice</span>
+      </a>
+
+      <!-- 6. QR Code -->
+      <a href="qr.html" class="card card--blue">
+        <div class="icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="3" height="3" fill="currentColor" stroke="none" />
+            <rect x="18" y="18" width="3" height="3" fill="currentColor" stroke="none" />
+            <rect x="14" y="19" width="2" height="2" fill="currentColor" stroke="none" />
+            <rect x="19" y="14" width="2" height="2" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <span class="card-title">QR Code</span>
+      </a>
+
+      <!-- 7. Metronome -->
+      <a href="metro.html" class="card card--cyan">
+        <div class="icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 20L9.5 4h5L19 20H5z" />
+            <line x1="12" y1="16.5" x2="17" y2="7.5" />
+            <circle cx="15.2" cy="10.7" r="1.4" fill="currentColor" stroke="none" />
+            <line x1="7" y1="16.5" x2="17" y2="16.5" stroke-opacity="0.45" />
+          </svg>
+        </div>
+        <span class="card-title">Metronome</span>
+      </a>
+
+      <!-- 8. Spy Game -->
+      <a href="spy.html" class="card card--rose">
+        <div class="icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12h18" />
+            <path d="M6.5 12L8 6.5a2 2 0 0 1 2-1.5h4a2 2 0 0 1 2 1.5l1.5 5.5" />
+            <circle cx="8.5" cy="16.5" r="2.5" />
+            <circle cx="15.5" cy="16.5" r="2.5" />
+            <path d="M11 16.5h2" />
+          </svg>
+        </div>
+        <span class="card-title">Spy Game</span>
       </a>
     </section>
   </main>

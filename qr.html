@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="QR Code" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
+  <title>QR Code Generator</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    /* ============================================================
+       DESIGN TOKENS & RESET
+       Dark-mode palette: #0d1117 / #161b22 / #30363d / #3b82f6
+    ============================================================ */
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-elevated: #1c222b;
+      --border: #30363d;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-glow: rgba(59, 130, 246, 0.25);
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --danger: #f87171;
+      --radius-xl: 24px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      touch-action: manipulation;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: max(16px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom));
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ============================================================
+       HEADER
+    ============================================================ */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 1.15rem;
+      font-weight: 700;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .back-link:active {
+      transform: scale(0.92);
+    }
+
+    .back-link:hover {
+      border-color: var(--accent);
+    }
+
+    .title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      flex: 1;
+      text-align: center;
+    }
+
+    .topbar-spacer {
+      width: 40px;
+      height: 40px;
+    }
+
+    /* ============================================================
+       SEGMENTED TAB TOGGLE
+    ============================================================ */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 4px;
+    }
+
+    .tab-btn {
+      height: 44px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.1s ease;
+    }
+
+    .tab-btn:active {
+      transform: scale(0.97);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 10px var(--accent-glow);
+    }
+
+    /* ============================================================
+       FORM CARD
+    ============================================================ */
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-panel.hidden {
+      display: none;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+    }
+
+    .input,
+    .select {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.98rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input::placeholder {
+      color: #565f6b;
+    }
+
+    .input:focus,
+    .select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .input:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-wrap .input {
+      padding-right: 52px;
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 6px;
+      height: 36px;
+      min-width: 40px;
+      padding: 0 8px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .eye-btn:hover {
+      color: var(--text);
+      background: var(--surface-elevated);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 36px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* ============================================================
+       QR DISPLAY CARD (HIGH-CONTRAST WHITE QUIET ZONE)
+    ============================================================ */
+    .qr-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 24px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+    }
+
+    .qr-white-card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+      min-width: 244px;
+      min-height: 244px;
+    }
+
+    #qrCanvas {
+      display: block;
+      width: 200px;
+      height: 200px;
+      image-rendering: pixelated;
+    }
+
+    .qr-empty {
+      width: 200px;
+      height: 200px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      color: #64748b;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .qr-empty.hidden,
+    #qrCanvas.hidden {
+      display: none;
+    }
+
+    .qr-caption {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-align: center;
+      word-break: break-word;
+      max-width: 100%;
+      line-height: 1.4;
+    }
+
+    .qr-caption strong {
+      color: var(--text);
+    }
+
+    /* Hidden container used by qrcodejs to render the raw canvas */
+    #qrScratch {
+      position: fixed;
+      left: -9999px;
+      top: -9999px;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    /* ============================================================
+       ACTION BUTTONS
+    ============================================================ */
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      height: 50px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      grid-column: span 2;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 6px 20px var(--accent-glow);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-elevated);
+      border-color: #484f58;
+    }
+
+    .btn-secondary.is-copied {
+      background: var(--emerald-bg);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #34d399;
+    }
+
+    .btn-clear {
+      background: var(--surface);
+      color: var(--text-muted);
+    }
+
+    .btn-clear:hover:not(:disabled) {
+      background: var(--surface-elevated);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: var(--danger);
+    }
+
+    .cdn-error {
+      font-size: 0.85rem;
+      color: var(--danger);
+      text-align: center;
+      padding: 8px 12px;
+      background: rgba(248, 113, 113, 0.1);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      border-radius: 10px;
+    }
+
+    .cdn-error.hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <a href="index.html" class="back-link" aria-label="Back to My Apps" title="Back">←</a>
+      <h1 class="title">QR Code</h1>
+      <div class="topbar-spacer" aria-hidden="true"></div>
+    </header>
+
+    <!-- Segmented Tab Toggle -->
+    <div class="segmented" role="tablist" aria-label="QR Code Type">
+      <button id="tabUrl" class="tab-btn" type="button" role="tab" aria-selected="true" aria-controls="panelUrl">URL</button>
+      <button id="tabWifi" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panelWifi">Wi-Fi</button>
+    </div>
+
+    <!-- Input Form Card -->
+    <section class="form-card">
+      <!-- URL Panel -->
+      <div id="panelUrl" class="tab-panel" role="tabpanel" aria-labelledby="tabUrl">
+        <div class="field">
+          <label for="urlInput">URL or text</label>
+          <input
+            id="urlInput"
+            class="input"
+            type="url"
+            inputmode="url"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            placeholder="https://example.com"
+          />
+        </div>
+      </div>
+
+      <!-- Wi-Fi Panel -->
+      <div id="panelWifi" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabWifi">
+        <div class="field">
+          <label for="ssidInput">Network Name (SSID)</label>
+          <input
+            id="ssidInput"
+            class="input"
+            type="text"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            placeholder="Classroom_WiFi"
+          />
+        </div>
+
+        <div class="field">
+          <label for="encryptionSelect">Encryption</label>
+          <select id="encryptionSelect" class="select">
+            <option value="WPA">WPA / WPA2 / WPA3</option>
+            <option value="WEP">WEP</option>
+            <option value="nopass">None (Open)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="passwordInput">Password</label>
+          <div class="password-wrap">
+            <input
+              id="passwordInput"
+              class="input"
+              type="password"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="Enter Wi-Fi password"
+            />
+            <button id="togglePwBtn" class="eye-btn" type="button" aria-label="Show password">Show</button>
+          </div>
+        </div>
+
+        <label class="checkbox-row" for="hiddenCheckbox">
+          <input id="hiddenCheckbox" type="checkbox" />
+          <span>Hidden network</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- QR Display Area -->
+    <section class="qr-section" aria-live="polite">
+      <div class="qr-white-card">
+        <canvas id="qrCanvas" width="200" height="200" class="hidden" aria-label="Generated QR Code"></canvas>
+        <div id="qrEmpty" class="qr-empty">
+          <span>Enter details above to generate a QR code</span>
+        </div>
+      </div>
+      <p id="qrCaption" class="qr-caption">Ready to generate</p>
+      <div id="cdnError" class="cdn-error hidden" role="alert">
+        QR library failed to load. Check your internet connection and reload.
+      </div>
+    </section>
+
+    <!-- Action Buttons -->
+    <div class="actions">
+      <button id="downloadBtn" class="btn btn-primary" type="button" disabled>Download PNG</button>
+      <button id="copyBtn" class="btn btn-secondary" type="button" disabled>Copy</button>
+      <button id="clearBtn" class="btn btn-clear" type="button">Clear</button>
+    </div>
+  </main>
+
+  <!-- Offscreen scratch element for qrcodejs -->
+  <div id="qrScratch" aria-hidden="true"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // CONSTANTS & DOM REFERENCES
+      // ============================================================
+      const STORAGE_KEY = 'classroom_qr_generator_v1';
+
+      const tabUrl = document.getElementById('tabUrl');
+      const tabWifi = document.getElementById('tabWifi');
+      const panelUrl = document.getElementById('panelUrl');
+      const panelWifi = document.getElementById('panelWifi');
+
+      const urlInput = document.getElementById('urlInput');
+      const ssidInput = document.getElementById('ssidInput');
+      const encryptionSelect = document.getElementById('encryptionSelect');
+      const passwordInput = document.getElementById('passwordInput');
+      const togglePwBtn = document.getElementById('togglePwBtn');
+      const hiddenCheckbox = document.getElementById('hiddenCheckbox');
+
+      const qrCanvas = document.getElementById('qrCanvas');
+      const qrEmpty = document.getElementById('qrEmpty');
+      const qrCaption = document.getElementById('qrCaption');
+      const qrScratch = document.getElementById('qrScratch');
+      const cdnError = document.getElementById('cdnError');
+
+      const downloadBtn = document.getElementById('downloadBtn');
+      const copyBtn = document.getElementById('copyBtn');
+      const clearBtn = document.getElementById('clearBtn');
+
+      // ============================================================
+      // STATE
+      // ============================================================
+      let state = {
+        activeTab: 'url',
+        url: '',
+        ssid: '',
+        encryption: 'WPA',
+        password: '',
+        hidden: false
+      };
+
+      let currentPayload = '';
+      let copyResetTimer = null;
+
+      // ============================================================
+      // LOCAL STORAGE PERSISTENCE
+      // ============================================================
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            if (parsed.activeTab === 'url' || parsed.activeTab === 'wifi') {
+              state.activeTab = parsed.activeTab;
+            }
+            if (typeof parsed.url === 'string') state.url = parsed.url;
+            if (typeof parsed.ssid === 'string') state.ssid = parsed.ssid;
+            if (['WPA', 'WEP', 'nopass'].includes(parsed.encryption)) {
+              state.encryption = parsed.encryption;
+            }
+            if (typeof parsed.password === 'string') state.password = parsed.password;
+            if (typeof parsed.hidden === 'boolean') state.hidden = parsed.hidden;
+          }
+        } catch (err) {
+          // Ignore storage errors
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Ignore storage errors
+        }
+      }
+
+      // ============================================================
+      // WIFI PAYLOAD ESCAPING & FORMATTING
+      // Escapes \, ;, ,, :, and " per the standard WIFI: QR spec
+      // ============================================================
+      function escapeWifiField(value) {
+        return String(value).replace(/([\\;,:"])/g, '\\$1');
+      }
+
+      function buildWifiPayload() {
+        const ssid = state.ssid.trim();
+        if (!ssid) return '';
+        const enc = state.encryption;
+        const pass = enc === 'nopass' ? '' : state.password;
+        const hidden = state.hidden ? 'true' : 'false';
+        return (
+          'WIFI:T:' + enc +
+          ';S:' + escapeWifiField(ssid) +
+          ';P:' + escapeWifiField(pass) +
+          ';H:' + hidden +
+          ';;'
+        );
+      }
+
+      function getCurrentPayload() {
+        if (state.activeTab === 'url') {
+          return state.url.trim();
+        }
+        return buildWifiPayload();
+      }
+
+      // ============================================================
+      // UI SYNC
+      // ============================================================
+      function syncTabUI() {
+        const isUrl = state.activeTab === 'url';
+        tabUrl.setAttribute('aria-selected', isUrl ? 'true' : 'false');
+        tabWifi.setAttribute('aria-selected', isUrl ? 'false' : 'true');
+        panelUrl.classList.toggle('hidden', !isUrl);
+        panelWifi.classList.toggle('hidden', isUrl);
+      }
+
+      function syncPasswordField() {
+        const isOpen = state.encryption === 'nopass';
+        passwordInput.disabled = isOpen;
+        togglePwBtn.disabled = isOpen;
+        if (isOpen) {
+          passwordInput.placeholder = 'No password required';
+        } else {
+          passwordInput.placeholder = 'Enter Wi-Fi password';
+        }
+      }
+
+      function syncInputsFromState() {
+        urlInput.value = state.url;
+        ssidInput.value = state.ssid;
+        encryptionSelect.value = state.encryption;
+        passwordInput.value = state.password;
+        hiddenCheckbox.checked = state.hidden;
+        syncPasswordField();
+        syncTabUI();
+      }
+
+      function updateCaption() {
+        if (!currentPayload) {
+          qrCaption.textContent = state.activeTab === 'url'
+            ? 'Type a URL or text to generate'
+            : 'Enter a Wi-Fi network name (SSID)';
+          return;
+        }
+        if (state.activeTab === 'url') {
+          qrCaption.textContent = currentPayload;
+        } else {
+          const modeLabel = state.encryption === 'nopass' ? 'Open' : state.encryption;
+          qrCaption.innerHTML = '';
+          const strong = document.createElement('strong');
+          strong.textContent = state.ssid.trim();
+          qrCaption.appendChild(document.createTextNode('Wi-Fi: '));
+          qrCaption.appendChild(strong);
+          qrCaption.appendChild(document.createTextNode(' (' + modeLabel + (state.hidden ? ', Hidden' : '') + ')'));
+        }
+      }
+
+      // ============================================================
+      // QR CODE RENDERING (qrcodejs -> HTML5 <canvas>)
+      // ============================================================
+      function renderQR() {
+        currentPayload = getCurrentPayload();
+        updateCaption();
+
+        const hasPayload = currentPayload.length > 0;
+        downloadBtn.disabled = !hasPayload;
+        copyBtn.disabled = !hasPayload;
+
+        if (!hasPayload) {
+          qrCanvas.classList.add('hidden');
+          qrEmpty.classList.remove('hidden');
+          return;
+        }
+
+        if (typeof window.QRCode === 'undefined') {
+          cdnError.classList.remove('hidden');
+          qrCanvas.classList.add('hidden');
+          qrEmpty.classList.remove('hidden');
+          downloadBtn.disabled = true;
+          return;
+        }
+
+        cdnError.classList.add('hidden');
+
+        try {
+          qrScratch.innerHTML = '';
+          // Generate crisp high-resolution QR (512x512) and draw onto #qrCanvas
+          new window.QRCode(qrScratch, {
+            text: currentPayload,
+            width: 512,
+            height: 512,
+            colorDark: '#000000',
+            colorLight: '#ffffff',
+            correctLevel: window.QRCode.CorrectLevel.M
+          });
+
+          const generatedCanvas = qrScratch.querySelector('canvas');
+          const generatedImg = qrScratch.querySelector('img');
+          const ctx = qrCanvas.getContext('2d');
+          const displaySize = 512;
+          qrCanvas.width = displaySize;
+          qrCanvas.height = displaySize;
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, displaySize, displaySize);
+
+          if (generatedCanvas) {
+            ctx.drawImage(generatedCanvas, 0, 0, displaySize, displaySize);
+            qrCanvas.classList.remove('hidden');
+            qrEmpty.classList.add('hidden');
+          } else if (generatedImg) {
+            generatedImg.onload = function () {
+              ctx.drawImage(generatedImg, 0, 0, displaySize, displaySize);
+              qrCanvas.classList.remove('hidden');
+              qrEmpty.classList.add('hidden');
+            };
+          }
+        } catch (err) {
+          qrCanvas.classList.add('hidden');
+          qrEmpty.classList.remove('hidden');
+          qrCaption.textContent = 'Text is too long for a QR code';
+          downloadBtn.disabled = true;
+        }
+      }
+
+      // ============================================================
+      // ACTIONS: DOWNLOAD PNG, COPY, CLEAR
+      // ============================================================
+      function downloadPNG() {
+        if (!currentPayload || qrCanvas.classList.contains('hidden')) return;
+
+        // Export a clean white-padded square PNG (generous quiet zone for scanning)
+        const qrSize = 512;
+        const padding = 64;
+        const totalSize = qrSize + padding * 2;
+        const exportCanvas = document.createElement('canvas');
+        exportCanvas.width = totalSize;
+        exportCanvas.height = totalSize;
+
+        const ctx = exportCanvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, totalSize, totalSize);
+        ctx.drawImage(qrCanvas, padding, padding, qrSize, qrSize);
+
+        const safeName = state.activeTab === 'wifi' && state.ssid.trim()
+          ? 'wifi-' + state.ssid.trim().replace(/[^a-zA-Z0-9_-]+/g, '-').toLowerCase()
+          : 'url-qr';
+
+        const link = document.createElement('a');
+        link.download = safeName + '.png';
+        link.href = exportCanvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+
+      function copyPayload() {
+        if (!currentPayload) return;
+
+        // Fallback compatible with iFrames & older mobile Safari
+        const temp = document.createElement('textarea');
+        temp.value = currentPayload;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'fixed';
+        temp.style.left = '-9999px';
+        document.body.appendChild(temp);
+        temp.select();
+        temp.setSelectionRange(0, currentPayload.length);
+        try {
+          document.execCommand('copy');
+        } catch (err) {
+          // Ignore copy errors
+        }
+        document.body.removeChild(temp);
+
+        copyBtn.textContent = 'Copied!';
+        copyBtn.classList.add('is-copied');
+        if (copyResetTimer) window.clearTimeout(copyResetTimer);
+        copyResetTimer = window.setTimeout(function () {
+          copyBtn.textContent = 'Copy';
+          copyBtn.classList.remove('is-copied');
+        }, 1600);
+      }
+
+      function clearActiveForm() {
+        if (state.activeTab === 'url') {
+          state.url = '';
+          urlInput.value = '';
+          urlInput.focus();
+        } else {
+          state.ssid = '';
+          state.encryption = 'WPA';
+          state.password = '';
+          state.hidden = false;
+          ssidInput.value = '';
+          encryptionSelect.value = 'WPA';
+          passwordInput.value = '';
+          hiddenCheckbox.checked = false;
+          syncPasswordField();
+          ssidInput.focus();
+        }
+        saveState();
+        renderQR();
+      }
+
+      // ============================================================
+      // EVENT LISTENERS
+      // ============================================================
+      tabUrl.addEventListener('click', function () {
+        state.activeTab = 'url';
+        syncTabUI();
+        saveState();
+        renderQR();
+      });
+
+      tabWifi.addEventListener('click', function () {
+        state.activeTab = 'wifi';
+        syncTabUI();
+        saveState();
+        renderQR();
+      });
+
+      urlInput.addEventListener('input', function () {
+        state.url = urlInput.value;
+        saveState();
+        renderQR();
+      });
+
+      ssidInput.addEventListener('input', function () {
+        state.ssid = ssidInput.value;
+        saveState();
+        renderQR();
+      });
+
+      encryptionSelect.addEventListener('change', function () {
+        state.encryption = encryptionSelect.value;
+        syncPasswordField();
+        saveState();
+        renderQR();
+      });
+
+      passwordInput.addEventListener('input', function () {
+        state.password = passwordInput.value;
+        saveState();
+        renderQR();
+      });
+
+      hiddenCheckbox.addEventListener('change', function () {
+        state.hidden = hiddenCheckbox.checked;
+        saveState();
+        renderQR();
+      });
+
+      togglePwBtn.addEventListener('click', function () {
+        const isHidden = passwordInput.type === 'password';
+        passwordInput.type = isHidden ? 'text' : 'password';
+        togglePwBtn.textContent = isHidden ? 'Hide' : 'Show';
+        togglePwBtn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+      });
+
+      downloadBtn.addEventListener('click', downloadPNG);
+      copyBtn.addEventListener('click', copyPayload);
+      clearBtn.addEventListener('click', clearActiveForm);
+
+      // ============================================================
+      // BOOTSTRAP
+      // ============================================================
+      loadState();
+      syncInputsFromState();
+      renderQR();
+    })();
+  </script>
+</body>
+</html>

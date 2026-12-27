@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Spy Game" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
+  <title>Spy Game</title>
+  <style>
+    /* ============================================================
+       DESIGN TOKENS & RESET
+       GitHub Dark palette: #0d1117 / #161b22 / #30363d
+       Accents: Cyan/Emerald (safe/players), Amber/Red (Spy alerts)
+    ============================================================ */
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-elevated: #1c222b;
+      --border: #30363d;
+      --text: #f0f6fc;
+      --text-muted: #8b949e;
+
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --cyan: #22d3ee;
+      --cyan-dark: #0891b2;
+      --cyan-glow: rgba(34, 211, 238, 0.25);
+
+      --amber: #f59e0b;
+      --amber-bright: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.16);
+      --danger: #ef4444;
+      --danger-bright: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.16);
+      --danger-glow: rgba(239, 68, 68, 0.3);
+
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: max(14px, env(safe-area-inset-top)) 14px max(28px, env(safe-area-inset-bottom));
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ============================================================
+       HEADER: BACK LINK, TITLE & MUTE TOGGLE
+    ============================================================ */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .back-link:active { transform: scale(0.94); }
+    .back-link:hover { border-color: var(--cyan); }
+
+    .app-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .topbar-spacer {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       VIEWS / SCREENS
+    ============================================================ */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+    }
+
+    .screen.hidden {
+      display: none;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       SCREEN 1: SETUP
+    ============================================================ */
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .stepper-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stepper-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stepper-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .stepper-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1.4rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .step-btn:active:not(:disabled) { transform: scale(0.92); }
+    .step-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .step-val {
+      min-width: 34px;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--cyan);
+    }
+
+    .divider {
+      height: 1px;
+      background: rgba(240, 246, 252, 0.06);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+    }
+
+    .segmented.four {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .seg-btn {
+      min-height: 48px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    .seg-btn:active:not(:disabled) { transform: scale(0.95); }
+    .seg-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--surface-elevated);
+      color: var(--emerald-bright);
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    .seg-btn.is-spy-opt[aria-pressed="true"] {
+      color: var(--amber-bright);
+    }
+
+    /* Category Pills */
+    .pills-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      min-height: 48px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex: 1 1 auto;
+      text-align: center;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.08s ease;
+    }
+
+    .pill-btn:active { transform: scale(0.95); }
+
+    .pill-btn[aria-pressed="true"] {
+      background: rgba(34, 211, 238, 0.14);
+      border-color: rgba(34, 211, 238, 0.6);
+      color: var(--cyan);
+    }
+
+    /* Collapsible How to Play */
+    .howto-toggle {
+      width: 100%;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .howto-body {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .howto-body.hidden {
+      display: none;
+    }
+
+    .howto-body strong {
+      color: var(--text);
+    }
+
+    /* Primary & Secondary Buttons */
+    .btn-primary {
+      width: 100%;
+      min-height: 64px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(180deg, var(--emerald-bright) 0%, var(--emerald) 100%);
+      color: #0d1117;
+      font-family: inherit;
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #047857, 0 12px 26px rgba(16, 185, 129, 0.25);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .btn-primary:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #047857, 0 6px 12px rgba(16, 185, 129, 0.22);
+    }
+
+    .btn-primary.is-amber {
+      background: linear-gradient(180deg, var(--amber-bright) 0%, var(--amber) 100%);
+      box-shadow: 0 6px 0 #b45309, 0 12px 26px rgba(245, 158, 11, 0.26);
+    }
+    .btn-primary.is-amber:active {
+      box-shadow: 0 2px 0 #b45309, 0 6px 12px rgba(245, 158, 11, 0.22);
+    }
+
+    .btn-secondary {
+      min-height: 52px;
+      padding: 0 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:active { transform: scale(0.96); }
+    .btn-secondary:hover { border-color: #484f58; }
+
+    .btn-danger-outline {
+      min-height: 52px;
+      width: 100%;
+      padding: 0 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      background: var(--danger-bg);
+      color: var(--danger-bright);
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .btn-danger-outline:active { transform: scale(0.97); }
+
+    /* ============================================================
+       SCREEN 2: PASS-THE-PHONE ROLE REVEAL
+    ============================================================ */
+    .pass-header {
+      text-align: center;
+      padding: 4px 0;
+    }
+
+    .player-counter {
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .player-counter span {
+      color: var(--cyan);
+    }
+
+    .pass-sub {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .role-card {
+      position: relative;
+      width: 100%;
+      min-height: 290px;
+      border-radius: var(--radius-xl);
+      border: 2px dashed var(--border);
+      background: var(--surface);
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+      cursor: pointer;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .role-card:active {
+      transform: scale(0.98);
+    }
+
+    .role-card.is-hidden-state:hover {
+      border-color: var(--cyan);
+    }
+
+    .role-card.is-normal {
+      border-style: solid;
+      border-color: rgba(34, 211, 238, 0.65);
+      background: radial-gradient(circle at top, rgba(34, 211, 238, 0.14) 0%, var(--surface) 70%);
+      box-shadow: 0 0 36px var(--cyan-glow), 0 18px 44px rgba(0, 0, 0, 0.45);
+    }
+
+    .role-card.is-spy {
+      border-style: solid;
+      border-color: rgba(239, 68, 68, 0.8);
+      background: radial-gradient(circle at top, rgba(239, 68, 68, 0.22) 0%, var(--surface) 72%);
+      box-shadow: 0 0 40px var(--danger-glow), 0 18px 44px rgba(0, 0, 0, 0.45);
+    }
+
+    .role-icon {
+      font-size: 3.1rem;
+      line-height: 1;
+    }
+
+    .role-badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .role-badge.is-cat {
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+    }
+
+    .role-badge.is-spy {
+      background: var(--danger-bg);
+      color: var(--danger-bright);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+    }
+
+    .role-headline {
+      font-size: clamp(2rem, 8.5vw, 2.75rem);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .role-headline.is-spy-text {
+      color: var(--danger-bright);
+      text-shadow: 0 0 24px rgba(239, 68, 68, 0.45);
+    }
+
+    .role-tip {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      max-width: 280px;
+      line-height: 1.4;
+    }
+
+    .pass-btn-wrap.hidden {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       SCREEN 3: DISCUSSION & TIMER
+    ============================================================ */
+    .starter-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      align-self: center;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: var(--emerald-bg);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: var(--emerald-bright);
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    .timer-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+    }
+
+    .timer-display {
+      font-size: clamp(4.2rem, 20vw, 5.8rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      color: var(--emerald-bright);
+      transition: color 0.25s ease;
+    }
+
+    .timer-display.is-amber { color: var(--amber-bright); }
+    .timer-display.is-red { color: var(--danger-bright); }
+
+    @keyframes endFlash {
+      0%, 100% { box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45); border-color: var(--border); }
+      50% { box-shadow: 0 0 36px var(--danger-glow), 0 18px 44px rgba(0, 0, 0, 0.45); border-color: rgba(248, 113, 113, 0.8); }
+    }
+
+    .timer-card.is-finished {
+      animation: endFlash 0.9s ease-in-out 3;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: var(--emerald-bright);
+      transition: width 0.25s linear, background-color 0.25s ease;
+    }
+
+    .progress-fill.is-amber { background: var(--amber-bright); }
+    .progress-fill.is-red { background: var(--danger-bright); }
+
+    .timer-status {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .timer-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .reveal-box {
+      background: var(--surface);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .reveal-box.hidden {
+      display: none;
+    }
+
+    .reveal-loc {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: var(--cyan);
+    }
+
+    .reveal-spies {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--danger-bright);
+      background: var(--danger-bg);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      border-radius: 10px;
+      padding: 6px 14px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <a href="index.html" class="back-link" aria-label="Back to Launcher">← Launcher</a>
+      <h1 class="app-title">Spy Game</h1>
+      <div class="topbar-spacer" aria-hidden="true"></div>
+    </header>
+
+    <!-- ============================================================
+         SCREEN 1: SETUP
+    ============================================================ -->
+    <section id="setupScreen" class="screen" aria-label="Game Setup">
+      <div class="card">
+        <div class="stepper-row">
+          <div class="stepper-info">
+            <span class="stepper-title">Players</span>
+            <span class="stepper-sub">3 to 12 people</span>
+          </div>
+          <div class="stepper-controls">
+            <button id="playersMinusBtn" class="step-btn" type="button" aria-label="Decrease players">−</button>
+            <span id="playersVal" class="step-val">5</span>
+            <button id="playersPlusBtn" class="step-btn" type="button" aria-label="Increase players">+</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <span class="section-label">Spies</span>
+          <div class="segmented" role="group" aria-label="Number of spies">
+            <button class="seg-btn is-spy-opt spy-count-btn" type="button" data-spies="1" aria-pressed="true">1 Spy</button>
+            <button id="twoSpiesBtn" class="seg-btn is-spy-opt spy-count-btn" type="button" data-spies="2" aria-pressed="false">2 Spies</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="section-label">Category</span>
+        <div class="pills-grid" role="group" aria-label="Word Category">
+          <button class="pill-btn cat-btn" type="button" data-cat="all" aria-pressed="true">All Mixed (160)</button>
+          <button class="pill-btn cat-btn" type="button" data-cat="places" aria-pressed="false">Places (40)</button>
+          <button class="pill-btn cat-btn" type="button" data-cat="food" aria-pressed="false">Food (40)</button>
+          <button class="pill-btn cat-btn" type="button" data-cat="travel" aria-pressed="false">Travel (40)</button>
+          <button class="pill-btn cat-btn" type="button" data-cat="work" aria-pressed="false">Classroom &amp; Work (40)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="section-label">Round Timer</span>
+        <div class="segmented four" role="group" aria-label="Round duration">
+          <button class="seg-btn dur-btn" type="button" data-min="1" aria-pressed="false">1m</button>
+          <button class="seg-btn dur-btn" type="button" data-min="3" aria-pressed="true">3m</button>
+          <button class="seg-btn dur-btn" type="button" data-min="5" aria-pressed="false">5m</button>
+          <button class="seg-btn dur-btn" type="button" data-min="8" aria-pressed="false">8m</button>
+        </div>
+      </div>
+
+      <button id="howtoToggle" class="howto-toggle" type="button" aria-expanded="false">
+        <span>How to Play</span>
+        <span id="howtoArrow" aria-hidden="true">▾</span>
+      </button>
+      <div id="howtoBody" class="howto-body hidden">
+        <p><strong>1. Pass the phone:</strong> Everyone privately checks their role. Normal players see the same secret location; the <strong>Spy</strong> does not.</p>
+        <p><strong>2. Ask questions:</strong> Take turns asking subtle questions about the location without giving it away.</p>
+        <p><strong>3. Vote &amp; reveal:</strong> Catch the Spy before time runs out—or the Spy can win by guessing the secret location!</p>
+      </div>
+
+      <button id="startGameBtn" class="btn-primary" type="button">Start Game</button>
+    </section>
+
+    <!-- ============================================================
+         SCREEN 2: PASS-THE-PHONE ROLE REVEAL
+    ============================================================ -->
+    <section id="revealScreen" class="screen hidden" aria-label="Role Reveal">
+      <div class="pass-header">
+        <div id="playerCounter" class="player-counter">Player <span>1</span> of 5</div>
+        <p id="passSub" class="pass-sub">Hand the phone to this player only</p>
+      </div>
+
+      <div id="roleCard" class="role-card is-hidden-state" role="button" tabindex="0" aria-label="Tap to reveal your role">
+        <span id="roleIcon" class="role-icon" aria-hidden="true">🕵️</span>
+        <span id="roleBadge" class="role-badge is-cat" style="display: none;">Category</span>
+        <div id="roleHeadline" class="role-headline">Tap to Reveal</div>
+        <p id="roleTip" class="role-tip">Make sure nobody else is peeking at your screen.</p>
+      </div>
+
+      <div id="passBtnWrap" class="pass-btn-wrap hidden">
+        <button id="gotItBtn" class="btn-primary is-amber" type="button">Got It — Hide &amp; Pass</button>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SCREEN 3: DISCUSSION & TIMER
+    ============================================================ -->
+    <section id="timerScreen" class="screen hidden" aria-label="Discussion Timer">
+      <div id="starterBadge" class="starter-badge">Player 1 starts!</div>
+
+      <div class="timer-card">
+        <div id="timerDisplay" class="timer-display">03:00</div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+        <span id="timerStatus" class="timer-status">Discuss &amp; find the Spy</span>
+      </div>
+
+      <div class="timer-actions">
+        <button id="pauseBtn" class="btn-secondary" type="button">Pause</button>
+        <button id="resetRoundBtn" class="btn-secondary" type="button">New Round</button>
+      </div>
+
+      <div id="revealBox" class="reveal-box hidden" role="status">
+        <span class="section-label">Secret Location</span>
+        <div id="revealLocationText" class="reveal-loc">—</div>
+        <div id="revealSpiesText" class="reveal-spies">Spy: Player 1</div>
+        <button id="playAgainBtn" class="btn-primary" type="button" style="margin-top: 6px; min-height: 56px;">Play Again</button>
+      </div>
+
+      <button id="revealAnswerBtn" class="btn-danger-outline" type="button">Reveal Spy &amp; Location</button>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // WORD BANKS (40 unique entries per category, 160 total)
+      // ============================================================
+      const CATEGORIES = {
+        places: {
+          label: 'Places',
+          words: [
+            'Hospital', 'Airport', 'Library', 'Supermarket', 'Cinema',
+            'Museum', 'Restaurant', 'Hotel', 'Zoo', 'Theme Park',
+            'Bowling Alley', 'Gym', 'Bakery', 'Laundromat', 'Bank',
+            'Post Office', 'Aquarium', 'Stadium', 'Pharmacy', 'Gas Station',
+            'Bookstore', 'Coffee Shop', 'Barber Shop', 'Art Gallery', 'Courthouse',
+            'Fire Station', 'Police Station', 'Greenhouse', 'Planetarium', 'Arcade',
+            'Ice Rink', 'Skating Rink', 'Ferry Terminal', 'Farmer\'s Market', 'Auto Shop',
+            'Hardware Store', 'Vet Clinic', 'Spa', 'Nightclub', 'Lighthouse'
+          ]
+        },
+        food: {
+          label: 'Food',
+          words: [
+            'Pizza', 'Sushi', 'Ramen', 'Tacos', 'Burger',
+            'Pasta', 'Pancakes', 'Croissant', 'Ice Cream', 'Dumplings',
+            'Curry', 'Steak', 'Salad', 'Sandwich', 'Waffles',
+            'Chocolate Cake', 'Bibimbap', 'Fried Chicken', 'Pho', 'Donut',
+            'Lasagna', 'Paella', 'Kimchi Jjigae', 'Burrito', 'Bagel',
+            'Risotto', 'Cheeseburger', 'Pretzel', 'Tiramisu', 'Falafel',
+            'Tempura', 'Cheesecake', 'Grilled Cheese', 'Mac and Cheese', 'Nachos',
+            'Spring Rolls', 'Waffle Fries', 'Popcorn', 'Hot Dog', 'Apple Pie'
+          ]
+        },
+        travel: {
+          label: 'Travel',
+          words: [
+            'Train Station', 'Cruise Ship', 'Submarine', 'Hot Air Balloon', 'Cable Car',
+            'Space Station', 'Camper Van', 'Harbor', 'Beach Resort', 'Mountain Cabin',
+            'Desert Oasis', 'Safari Camp', 'Ski Lodge', 'Ferry', 'Helicopter',
+            'Bullet Train', 'Caravan', 'Border Crossing', 'Lighthouse', 'Hostel',
+            'Campervan Park', 'Botanical Garden', 'Glacier', 'Volcano Trail', 'Canyon Overlook',
+            'Boardwalk', 'Marina', 'Gondola', 'Tuk-Tuk', 'Yacht',
+            'Treehouse', 'Igloo', 'Castle Ruins', 'Coral Reef', 'Waterfall',
+            'National Park', 'Road Trip Stop', 'Observation Deck', 'Sleeper Train', 'Kayak'
+          ]
+        },
+        work: {
+          label: 'Classroom & Work',
+          words: [
+            'Classroom', 'Science Lab', 'Art Room', 'Music Room', 'Gymnasium',
+            'Teacher\'s Lounge', 'Principal\'s Office', 'Computer Lab', 'Cafeteria', 'Playground',
+            'School Bus', 'Staff Meeting', 'Lecture Hall', 'Study Hall', 'Woodshop',
+            'Detention Room', 'Assembly Hall', 'Nurse\'s Office', 'Locker Room', 'Auditorium',
+            'Conference Room', 'Cubicle', 'Break Room', 'Copy Room', 'Reception Desk',
+            'Server Room', 'Warehouse', 'Studio', 'Workshop', 'Drafting Table',
+            'Clinic', 'Waiting Room', 'Loading Dock', 'Control Room', 'Archive',
+            'Mailroom', 'Rooftop Terrace', 'Coworking Space', 'Interview Room', 'Boardroom'
+          ]
+        }
+      };
+
+      // ============================================================
+      // CONSTANTS & DOM REFERENCES
+      // ============================================================
+      const STORAGE_KEY = 'spy_game_prefs_v1';
+
+      const setupScreen = document.getElementById('setupScreen');
+      const revealScreen = document.getElementById('revealScreen');
+      const timerScreen = document.getElementById('timerScreen');
+      const timerCard = document.querySelector('.timer-card');
+
+      const playersMinusBtn = document.getElementById('playersMinusBtn');
+      const playersPlusBtn = document.getElementById('playersPlusBtn');
+      const playersVal = document.getElementById('playersVal');
+      const twoSpiesBtn = document.getElementById('twoSpiesBtn');
+      const spyCountBtns = Array.from(document.querySelectorAll('.spy-count-btn'));
+      const catBtns = Array.from(document.querySelectorAll('.cat-btn'));
+      const durBtns = Array.from(document.querySelectorAll('.dur-btn'));
+      const howtoToggle = document.getElementById('howtoToggle');
+      const howtoArrow = document.getElementById('howtoArrow');
+      const howtoBody = document.getElementById('howtoBody');
+      const startGameBtn = document.getElementById('startGameBtn');
+
+      const playerCounter = document.getElementById('playerCounter');
+      const passSub = document.getElementById('passSub');
+      const roleCard = document.getElementById('roleCard');
+      const roleIcon = document.getElementById('roleIcon');
+      const roleBadge = document.getElementById('roleBadge');
+      const roleHeadline = document.getElementById('roleHeadline');
+      const roleTip = document.getElementById('roleTip');
+      const passBtnWrap = document.getElementById('passBtnWrap');
+      const gotItBtn = document.getElementById('gotItBtn');
+
+      const starterBadge = document.getElementById('starterBadge');
+      const timerDisplay = document.getElementById('timerDisplay');
+      const progressFill = document.getElementById('progressFill');
+      const timerStatus = document.getElementById('timerStatus');
+      const pauseBtn = document.getElementById('pauseBtn');
+      const resetRoundBtn = document.getElementById('resetRoundBtn');
+      const revealAnswerBtn = document.getElementById('revealAnswerBtn');
+      const revealBox = document.getElementById('revealBox');
+      const revealLocationText = document.getElementById('revealLocationText');
+      const revealSpiesText = document.getElementById('revealSpiesText');
+      const playAgainBtn = document.getElementById('playAgainBtn');
+
+      // ============================================================
+      // STATE
+      // ============================================================
+      let prefs = {
+        players: 5,
+        spies: 1,
+        category: 'all',
+        durationMin: 3
+      };
+
+      let round = {
+        location: '',
+        categoryLabel: '',
+        spyIndices: [],     // 0-based indices of spies
+        currentPlayer: 0,   // 0-based index during pass-the-phone
+        isRevealed: false,
+        starterPlayer: 1,   // 1-based player number
+        totalSeconds: 180,
+        remainingSeconds: 180,
+        isPaused: false,
+        confirmReveal: false
+      };
+
+      let timerInterval = null;
+      let wakeLockSentinel = null;
+
+      // ============================================================
+      // LOCAL STORAGE PERSISTENCE
+      // ============================================================
+      function loadPrefs() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return;
+          if (Number.isInteger(parsed.players)) {
+            prefs.players = Math.max(3, Math.min(12, parsed.players));
+          }
+          if (parsed.spies === 1 || parsed.spies === 2) {
+            prefs.spies = prefs.players < 5 ? 1 : parsed.spies;
+          }
+          if (parsed.category === 'all' || CATEGORIES[parsed.category]) {
+            prefs.category = parsed.category;
+          }
+          if ([1, 3, 5, 8].includes(parsed.durationMin)) {
+            prefs.durationMin = parsed.durationMin;
+          }
+        } catch (err) {
+          // Ignore storage errors
+        }
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+        } catch (err) {
+          // Ignore storage errors
+        }
+      }
+
+      // ============================================================
+      // SCREEN WAKE LOCK API
+      // ============================================================
+      async function requestWakeLock() {
+        try {
+          if ('wakeLock' in navigator && !wakeLockSentinel) {
+            wakeLockSentinel = await navigator.wakeLock.request('screen');
+            wakeLockSentinel.addEventListener('release', function () {
+              wakeLockSentinel = null;
+            });
+          }
+        } catch (err) {
+          // Safely ignore unsupported or rejected wake lock
+        }
+      }
+
+      function releaseWakeLock() {
+        try {
+          if (wakeLockSentinel) {
+            wakeLockSentinel.release().catch(function () {});
+            wakeLockSentinel = null;
+          }
+        } catch (err) {
+          // Ignore release errors
+        }
+      }
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible' && !timerScreen.classList.contains('hidden') && !round.isPaused && round.remainingSeconds > 0) {
+          requestWakeLock();
+        }
+      });
+
+      // ============================================================
+      // UI HELPERS
+      // ============================================================
+      function showScreen(name) {
+        setupScreen.classList.toggle('hidden', name !== 'setup');
+        revealScreen.classList.toggle('hidden', name !== 'reveal');
+        timerScreen.classList.toggle('hidden', name !== 'timer');
+        if (name !== 'timer') {
+          stopTimer();
+          releaseWakeLock();
+        }
+      }
+
+      function updateSetupUI() {
+        playersVal.textContent = String(prefs.players);
+        playersMinusBtn.disabled = prefs.players <= 3;
+        playersPlusBtn.disabled = prefs.players >= 12;
+
+        // Disable 2 spies if fewer than 5 players
+        const allowTwo = prefs.players >= 5;
+        twoSpiesBtn.disabled = !allowTwo;
+        if (!allowTwo && prefs.spies === 2) {
+          prefs.spies = 1;
+          savePrefs();
+        }
+
+        spyCountBtns.forEach(function (btn) {
+          const val = parseInt(btn.getAttribute('data-spies'), 10);
+          btn.setAttribute('aria-pressed', val === prefs.spies ? 'true' : 'false');
+        });
+
+        catBtns.forEach(function (btn) {
+          btn.setAttribute('aria-pressed', btn.getAttribute('data-cat') === prefs.category ? 'true' : 'false');
+        });
+
+        durBtns.forEach(function (btn) {
+          const min = parseInt(btn.getAttribute('data-min'), 10);
+          btn.setAttribute('aria-pressed', min === prefs.durationMin ? 'true' : 'false');
+        });
+      }
+
+      function formatTime(totalSec) {
+        const s = Math.max(0, Math.floor(totalSec));
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(rem).padStart(2, '0');
+      }
+
+      // ============================================================
+      // GAME FLOW: START ROUND & PICK SECRET WORD / SPIES
+      // ============================================================
+      function pickRandomLocation() {
+        let poolKeys = prefs.category === 'all'
+          ? Object.keys(CATEGORIES)
+          : [prefs.category];
+
+        const chosenKey = poolKeys[Math.floor(Math.random() * poolKeys.length)];
+        const catObj = CATEGORIES[chosenKey];
+        const word = catObj.words[Math.floor(Math.random() * catObj.words.length)];
+        return { word: word, label: catObj.label };
+      }
+
+      function startGame() {
+        const picked = pickRandomLocation();
+        const spies = [];
+        while (spies.length < prefs.spies) {
+          const idx = Math.floor(Math.random() * prefs.players);
+          if (spies.indexOf(idx) === -1) spies.push(idx);
+        }
+        spies.sort(function (a, b) { return a - b; });
+
+        round.location = picked.word;
+        round.categoryLabel = picked.label;
+        round.spyIndices = spies;
+        round.currentPlayer = 0;
+        round.isRevealed = false;
+        round.starterPlayer = 1 + Math.floor(Math.random() * prefs.players);
+        round.totalSeconds = prefs.durationMin * 60;
+        round.remainingSeconds = round.totalSeconds;
+        round.isPaused = false;
+        round.confirmReveal = false;
+
+        renderPassCard();
+        showScreen('reveal');
+      }
+
+      // ============================================================
+      // SCREEN 2: ROLE REVEAL
+      // ============================================================
+      function renderPassCard() {
+        const num = round.currentPlayer + 1;
+        playerCounter.innerHTML = 'Player <span>' + num + '</span> of ' + prefs.players;
+        round.isRevealed = false;
+
+        roleCard.className = 'role-card is-hidden-state';
+        roleIcon.textContent = '🕵️';
+        roleBadge.style.display = 'none';
+        roleHeadline.className = 'role-headline';
+        roleHeadline.textContent = 'Tap to Reveal';
+        roleTip.textContent = 'Make sure nobody else is peeking at your screen.';
+        passSub.textContent = 'Hand the phone to Player ' + num;
+        passBtnWrap.classList.add('hidden');
+      }
+
+      function revealCurrentRole() {
+        if (round.isRevealed) return;
+        round.isRevealed = true;
+
+        const isSpy = round.spyIndices.indexOf(round.currentPlayer) !== -1;
+
+        if (isSpy) {
+          roleCard.className = 'role-card is-spy';
+          roleIcon.textContent = '🚨';
+          roleBadge.style.display = 'inline-block';
+          roleBadge.className = 'role-badge is-spy';
+          roleBadge.textContent = 'Secret Role';
+          roleHeadline.className = 'role-headline is-spy-text';
+          roleHeadline.textContent = 'YOU ARE THE SPY';
+          roleTip.textContent = 'Listen carefully & guess the location!';
+        } else {
+          roleCard.className = 'role-card is-normal';
+          roleIcon.textContent = '📍';
+          roleBadge.style.display = 'inline-block';
+          roleBadge.className = 'role-badge is-cat';
+          roleBadge.textContent = round.categoryLabel;
+          roleHeadline.className = 'role-headline';
+          roleHeadline.textContent = round.location;
+          roleTip.textContent = 'Blend in & ask questions!';
+        }
+
+        const isLast = round.currentPlayer === prefs.players - 1;
+        gotItBtn.textContent = isLast ? 'Got It — Start Timer!' : 'Got It — Hide & Pass';
+        passBtnWrap.classList.remove('hidden');
+      }
+
+      function advancePlayer() {
+        if (round.currentPlayer < prefs.players - 1) {
+          round.currentPlayer += 1;
+          renderPassCard();
+        } else {
+          enterTimerScreen();
+        }
+      }
+
+      // ============================================================
+      // SCREEN 3: DISCUSSION TIMER & REVEAL
+      // ============================================================
+      function updateTimerUI() {
+        timerDisplay.textContent = formatTime(round.remainingSeconds);
+        const pct = round.totalSeconds > 0
+          ? (round.remainingSeconds / round.totalSeconds) * 100
+          : 0;
+        progressFill.style.width = Math.max(0, Math.min(100, pct)) + '%';
+
+        const isRed = pct <= 20 || round.remainingSeconds <= 15;
+        const isAmber = !isRed && pct <= 50;
+
+        timerDisplay.classList.toggle('is-amber', isAmber);
+        timerDisplay.classList.toggle('is-red', isRed);
+        progressFill.classList.toggle('is-amber', isAmber);
+        progressFill.classList.toggle('is-red', isRed);
+
+        if (round.remainingSeconds <= 0) {
+          timerStatus.textContent = 'Time is up! Vote now!';
+        } else if (round.isPaused) {
+          timerStatus.textContent = 'Timer paused';
+        } else {
+          timerStatus.textContent = 'Discuss & find the Spy';
+        }
+      }
+
+      function stopTimer() {
+        if (timerInterval) {
+          window.clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function startTimerLoop() {
+        stopTimer();
+        timerInterval = window.setInterval(function () {
+          if (round.isPaused) return;
+          if (round.remainingSeconds > 0) {
+            round.remainingSeconds -= 1;
+            updateTimerUI();
+            if (round.remainingSeconds === 0) {
+              stopTimer();
+              releaseWakeLock();
+              if (timerCard) timerCard.classList.add('is-finished');
+            }
+          }
+        }, 1000);
+      }
+
+      function enterTimerScreen() {
+        starterBadge.textContent = 'Player ' + round.starterPlayer + ' starts!';
+        pauseBtn.textContent = 'Pause';
+        revealBox.classList.add('hidden');
+        revealAnswerBtn.style.display = 'block';
+        revealAnswerBtn.textContent = 'Reveal Spy & Location';
+        round.confirmReveal = false;
+        if (timerCard) timerCard.classList.remove('is-finished');
+
+        updateTimerUI();
+        showScreen('timer');
+        requestWakeLock();
+        startTimerLoop();
+      }
+
+      // ============================================================
+      // EVENT LISTENERS
+      // ============================================================
+      playersMinusBtn.addEventListener('click', function () {
+        if (prefs.players > 3) {
+          prefs.players -= 1;
+          savePrefs();
+          updateSetupUI();
+        }
+      });
+
+      playersPlusBtn.addEventListener('click', function () {
+        if (prefs.players < 12) {
+          prefs.players += 1;
+          savePrefs();
+          updateSetupUI();
+        }
+      });
+
+      spyCountBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const val = parseInt(btn.getAttribute('data-spies'), 10);
+          if (val === 2 && prefs.players < 5) return;
+          prefs.spies = val;
+          savePrefs();
+          updateSetupUI();
+        });
+      });
+
+      catBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          prefs.category = btn.getAttribute('data-cat');
+          savePrefs();
+          updateSetupUI();
+        });
+      });
+
+      durBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          prefs.durationMin = parseInt(btn.getAttribute('data-min'), 10);
+          savePrefs();
+          updateSetupUI();
+        });
+      });
+
+      howtoToggle.addEventListener('click', function () {
+        const isHidden = howtoBody.classList.toggle('hidden');
+        howtoToggle.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+        howtoArrow.textContent = isHidden ? '▾' : '▴';
+      });
+
+      startGameBtn.addEventListener('click', startGame);
+
+      roleCard.addEventListener('click', revealCurrentRole);
+      roleCard.addEventListener('keydown', function (e) {
+        if (e.code === 'Space' || e.code === 'Enter') {
+          e.preventDefault();
+          revealCurrentRole();
+        }
+      });
+
+      gotItBtn.addEventListener('click', advancePlayer);
+
+      pauseBtn.addEventListener('click', function () {
+        if (round.remainingSeconds <= 0) return;
+        round.isPaused = !round.isPaused;
+        pauseBtn.textContent = round.isPaused ? 'Resume' : 'Pause';
+        updateTimerUI();
+        if (round.isPaused) releaseWakeLock();
+        else requestWakeLock();
+      });
+
+      resetRoundBtn.addEventListener('click', function () {
+        showScreen('setup');
+      });
+
+      revealAnswerBtn.addEventListener('click', function () {
+        if (!round.confirmReveal) {
+          round.confirmReveal = true;
+          revealAnswerBtn.textContent = 'Tap Again to Confirm Reveal';
+          return;
+        }
+        stopTimer();
+        releaseWakeLock();
+
+        const spyNames = round.spyIndices.map(function (idx) {
+          return 'Player ' + (idx + 1);
+        }).join(' & ');
+        revealLocationText.textContent = round.location + ' (' + round.categoryLabel + ')';
+        revealSpiesText.textContent = (round.spyIndices.length > 1 ? 'Spies: ' : 'Spy: ') + spyNames;
+
+        revealAnswerBtn.style.display = 'none';
+        revealBox.classList.remove('hidden');
+      });
+
+      playAgainBtn.addEventListener('click', function () {
+        showScreen('setup');
+      });
+
+      // ============================================================
+      // BOOTSTRAP
+      // ============================================================
+      loadPrefs();
+      updateSetupUI();
+    })();
+  </script>
+</body>
+</html>
