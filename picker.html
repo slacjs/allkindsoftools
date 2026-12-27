@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Picker" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
+  <title>Student Picker</title>
+  <style>
+    /* ============================================================
+       DESIGN TOKENS & RESET
+       Modern dark-mode palette (#0d1117 / #161b22 / #30363d)
+    ============================================================ */
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-elevated: #1c222b;
+      --border: #30363d;
+      --border-strong: rgba(240, 246, 252, 0.22);
+      --text: #f0f6fc;
+      --text-muted: #8b949e;
+      --amber: #f59e0b;
+      --amber-bright: #fbbf24;
+      --amber-glow: rgba(251, 191, 36, 0.35);
+      --indigo: #6366f1;
+      --emerald-bright: #34d399;
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --item-height: 150px;
+      --window-height: 310px;
+    }
+
+    @media (min-width: 600px) {
+      :root {
+        --item-height: 190px;
+        --window-height: 390px;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      touch-action: manipulation;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ============================================================
+       TOP BAR: MIN / MAX INPUTS & SOUND TOGGLE
+    ============================================================ */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+    }
+
+    .range-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .range-input {
+      width: 64px;
+      height: 40px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .range-input:focus {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+    }
+
+    .mute-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .mute-btn:active {
+      transform: scale(0.92);
+    }
+
+    .mute-btn.active {
+      border-color: rgba(52, 211, 153, 0.5);
+      background: rgba(16, 185, 129, 0.14);
+    }
+
+    /* ============================================================
+       SLOT-MACHINE REEL WINDOW
+    ============================================================ */
+    .reel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .reel-window {
+      position: relative;
+      width: 100%;
+      height: var(--window-height);
+      background: #090d13;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow:
+        inset 0 18px 36px rgba(0, 0, 0, 0.72),
+        inset 0 -18px 36px rgba(0, 0, 0, 0.72);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .reel-window.is-win {
+      border-color: rgba(251, 191, 36, 0.75);
+      box-shadow:
+        inset 0 18px 36px rgba(0, 0, 0, 0.55),
+        inset 0 -18px 36px rgba(0, 0, 0, 0.55),
+        0 0 38px rgba(251, 191, 36, 0.22);
+    }
+
+    /* Center winning-line indicator band */
+    .payline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: var(--item-height);
+      transform: translateY(-50%);
+      background: linear-gradient(
+        90deg,
+        rgba(99, 102, 241, 0.14) 0%,
+        rgba(251, 191, 36, 0.08) 50%,
+        rgba(99, 102, 241, 0.14) 100%
+      );
+      border-top: 2px solid rgba(251, 191, 36, 0.5);
+      border-bottom: 2px solid rgba(251, 191, 36, 0.5);
+      pointer-events: none;
+      z-index: 3;
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .reel-window.is-win .payline {
+      border-color: rgba(251, 191, 36, 0.92);
+      background: linear-gradient(
+        90deg,
+        rgba(251, 191, 36, 0.16) 0%,
+        rgba(251, 191, 36, 0.06) 50%,
+        rgba(251, 191, 36, 0.16) 100%
+      );
+    }
+
+    /* Top & bottom dark gradient fade masks */
+    .fade-top,
+    .fade-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 36%;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .fade-top {
+      top: 0;
+      background: linear-gradient(to bottom, #090d13 0%, rgba(9, 13, 19, 0.85) 38%, rgba(9, 13, 19, 0) 100%);
+    }
+
+    .fade-bottom {
+      bottom: 0;
+      background: linear-gradient(to top, #090d13 0%, rgba(9, 13, 19, 0.85) 38%, rgba(9, 13, 19, 0) 100%);
+    }
+
+    /* Scrolling vertical stack */
+    .reel-strip {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      will-change: transform;
+      z-index: 2;
+    }
+
+    /* Physical etched horizontal divider lines between every number */
+    .reel-item {
+      height: var(--item-height);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(5.2rem, 23vw, 8.8rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      color: rgba(240, 246, 252, 0.9);
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.65);
+      border-bottom: 2px solid rgba(0, 0, 0, 0.65);
+      box-shadow:
+        inset 0 1px 0 rgba(240, 246, 252, 0.08),
+        0 1px 0 rgba(240, 246, 252, 0.06);
+    }
+
+    .reel-item.is-winner {
+      color: var(--amber-bright);
+      text-shadow:
+        0 0 28px rgba(251, 191, 36, 0.65),
+        0 4px 16px rgba(0, 0, 0, 0.6);
+      animation: winnerPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes winnerPop {
+      0% { transform: scale(0.92); }
+      45% { transform: scale(1.16); }
+      100% { transform: scale(1.04); }
+    }
+
+    /* ============================================================
+       PRIMARY SPIN BUTTON
+    ============================================================ */
+    .spin-btn {
+      width: 100%;
+      height: 76px;
+      border: none;
+      border-radius: 20px;
+      background: linear-gradient(180deg, var(--amber-bright) 0%, var(--amber) 100%);
+      color: #0d1117;
+      font-family: inherit;
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      box-shadow:
+        0 7px 0 #b45309,
+        0 14px 30px rgba(245, 158, 11, 0.28);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.15s ease;
+    }
+
+    .spin-btn:active:not(:disabled) {
+      transform: translateY(5px);
+      box-shadow:
+        0 2px 0 #b45309,
+        0 6px 14px rgba(245, 158, 11, 0.25);
+    }
+
+    .spin-btn:disabled {
+      opacity: 0.62;
+      cursor: not-allowed;
+    }
+
+    /* ============================================================
+       NO REPEATS CONTROLS (BELOW SPIN BUTTON)
+    ============================================================ */
+    .options-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+
+    .toggle-track {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      border-radius: 999px;
+      background: #2d333b;
+      border: 1px solid var(--border-strong);
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .toggle-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #8b949e;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease;
+    }
+
+    .toggle-pill[aria-pressed="true"] .toggle-track {
+      background: rgba(52, 211, 153, 0.22);
+      border-color: rgba(52, 211, 153, 0.65);
+    }
+
+    .toggle-pill[aria-pressed="true"] .toggle-thumb {
+      transform: translateX(20px);
+      background: var(--emerald-bright);
+    }
+
+    .pool-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .pool-meta.hidden {
+      display: none;
+    }
+
+    .pool-count.is-done {
+      color: var(--amber-bright);
+    }
+
+    .reset-btn {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .reset-btn:hover {
+      border-color: rgba(251, 191, 36, 0.55);
+      color: var(--amber-bright);
+    }
+
+    .reset-btn:active {
+      transform: scale(0.94);
+    }
+
+    .status-banner {
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--amber-bright);
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+
+    .status-banner.hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- Top Bar: Min/Max Inputs & Mute Toggle -->
+    <header class="topbar">
+      <div class="range-group">
+        <label for="minInput">Min</label>
+        <input id="minInput" class="range-input" type="number" inputmode="numeric" value="1" aria-label="Minimum number" />
+        <span>–</span>
+        <label for="maxInput">Max</label>
+        <input id="maxInput" class="range-input" type="number" inputmode="numeric" value="20" aria-label="Maximum number" />
+      </div>
+      <button id="muteBtn" class="mute-btn active" type="button" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+    </header>
+
+    <!-- Slot-Machine Reel Window -->
+    <section class="reel-card" aria-live="polite" aria-label="Random Number Reel">
+      <div id="reelWindow" class="reel-window">
+        <div class="payline" aria-hidden="true"></div>
+        <div class="fade-top" aria-hidden="true"></div>
+        <div class="fade-bottom" aria-hidden="true"></div>
+        <div id="reelStrip" class="reel-strip"></div>
+      </div>
+    </section>
+
+    <!-- Big Thumb-Friendly SPIN Button -->
+    <button id="spinBtn" class="spin-btn" type="button">SPIN</button>
+
+    <!-- No Repeats Option & Pool Controls -->
+    <div class="options-bar">
+      <button id="noRepeatsBtn" class="toggle-pill" type="button" aria-pressed="true">
+        <span class="toggle-track" aria-hidden="true">
+          <span class="toggle-thumb"></span>
+        </span>
+        <span>No Repeats</span>
+      </button>
+
+      <div id="poolMeta" class="pool-meta">
+        <span id="poolCount" class="pool-count">20 left of 20</span>
+        <button id="resetBtn" class="reset-btn" type="button">Reset</button>
+      </div>
+    </div>
+
+    <!-- All Picked Notice -->
+    <div id="statusBanner" class="status-banner hidden" role="status">All picked! Press SPIN or Reset to start over.</div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // CONSTANTS & DOM REFERENCES
+      // ============================================================
+      const STORAGE_KEY = 'student_picker_slot_v1';
+
+      const minInput = document.getElementById('minInput');
+      const maxInput = document.getElementById('maxInput');
+      const muteBtn = document.getElementById('muteBtn');
+      const reelWindow = document.getElementById('reelWindow');
+      const reelStrip = document.getElementById('reelStrip');
+      const spinBtn = document.getElementById('spinBtn');
+      const noRepeatsBtn = document.getElementById('noRepeatsBtn');
+      const poolMeta = document.getElementById('poolMeta');
+      const poolCount = document.getElementById('poolCount');
+      const resetBtn = document.getElementById('resetBtn');
+      const statusBanner = document.getElementById('statusBanner');
+
+      // ============================================================
+      // STATE
+      // ============================================================
+      let prefs = {
+        min: 1,
+        max: 20,
+        muted: false,
+        noRepeats: true,
+        picked: []
+      };
+
+      let isSpinning = false;
+      let currentWinner = null;
+      let audioCtx = null;
+
+      // ============================================================
+      // LOCAL STORAGE PREFERENCES
+      // ============================================================
+      function loadPrefs() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            if (Number.isInteger(parsed.min)) prefs.min = parsed.min;
+            if (Number.isInteger(parsed.max)) prefs.max = parsed.max;
+            if (typeof parsed.muted === 'boolean') prefs.muted = parsed.muted;
+            if (typeof parsed.noRepeats === 'boolean') prefs.noRepeats = parsed.noRepeats;
+            if (Array.isArray(parsed.picked)) {
+              prefs.picked = parsed.picked.filter(function (n) {
+                return Number.isInteger(n) && n >= prefs.min && n <= prefs.max;
+              });
+            }
+          }
+        } catch (err) {
+          // Ignore storage errors in private mode / sandboxed iframes
+        }
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+        } catch (err) {
+          // Ignore storage errors
+        }
+      }
+
+      // ============================================================
+      // WEB AUDIO API SOUND EFFECTS
+      // ============================================================
+      function ensureAudio() {
+        if (prefs.muted) return;
+        try {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(function () {});
+          }
+        } catch (err) {
+          // Ignore audio unlock errors
+        }
+      }
+
+      function playTick(pitch) {
+        if (prefs.muted) return;
+        try {
+          ensureAudio();
+          if (!audioCtx) return;
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(pitch || 540, now);
+          osc.frequency.exponentialRampToValueAtTime(180, now + 0.032);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.04);
+        } catch (err) {
+          // Ignore playback errors
+        }
+      }
+
+      function playWinChime() {
+        if (prefs.muted) return;
+        try {
+          ensureAudio();
+          if (!audioCtx) return;
+          const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 - E5 - G5 - C6
+          notes.forEach(function (freq, i) {
+            const now = audioCtx.currentTime + i * 0.065;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.12, now + 0.018);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.45);
+          });
+        } catch (err) {
+          // Ignore playback errors
+        }
+      }
+
+      // ============================================================
+      // REEL GEOMETRY & HELPERS
+      // ============================================================
+      function getItemHeight() {
+        const val = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--item-height'));
+        return Number.isFinite(val) && val > 0 ? val : 150;
+      }
+
+      function getCenterOffset() {
+        const winH = reelWindow.clientHeight || 310;
+        const itemH = getItemHeight();
+        return (winH - itemH) / 2;
+      }
+
+      function randomInRange() {
+        return prefs.min + Math.floor(Math.random() * (prefs.max - prefs.min + 1));
+      }
+
+      /**
+       * Picks a random integer in [prefs.min, prefs.max] excluding any values in `excluded`.
+       * Gracefully falls back if the range is too small to exclude every requested value.
+       */
+      function randomExcluding(excluded) {
+        const total = prefs.max - prefs.min + 1;
+        if (total <= 1) return prefs.min;
+
+        const excludedSet = new Set(excluded);
+        const candidates = [];
+        for (let n = prefs.min; n <= prefs.max; n++) {
+          if (!excludedSet.has(n)) candidates.push(n);
+        }
+
+        if (candidates.length === 0) {
+          // Range has only 2 numbers and both were excluded; fall back to excluding only the first one
+          const fallback = prefs.min === excluded[0] ? prefs.max : prefs.min;
+          return fallback;
+        }
+        return candidates[Math.floor(Math.random() * candidates.length)];
+      }
+
+      function getRemainingPool() {
+        const pickedSet = new Set(prefs.picked);
+        const remaining = [];
+        for (let n = prefs.min; n <= prefs.max; n++) {
+          if (!pickedSet.has(n)) remaining.push(n);
+        }
+        return remaining;
+      }
+
+      function updatePoolUI() {
+        noRepeatsBtn.setAttribute('aria-pressed', prefs.noRepeats ? 'true' : 'false');
+        poolMeta.classList.toggle('hidden', !prefs.noRepeats);
+
+        const total = prefs.max - prefs.min + 1;
+        const remaining = getRemainingPool().length;
+
+        if (prefs.noRepeats && remaining === 0) {
+          poolCount.textContent = '0 left of ' + total;
+          poolCount.classList.add('is-done');
+          statusBanner.classList.remove('hidden');
+        } else {
+          poolCount.textContent = remaining + ' left of ' + total;
+          poolCount.classList.remove('is-done');
+          statusBanner.classList.add('hidden');
+        }
+      }
+
+      function resetPool() {
+        prefs.picked = [];
+        savePrefs();
+        updatePoolUI();
+        if (!isSpinning) {
+          reelWindow.classList.remove('is-win');
+        }
+      }
+
+      function updateMuteUI() {
+        muteBtn.textContent = prefs.muted ? '🔇' : '🔊';
+        muteBtn.classList.toggle('active', !prefs.muted);
+        muteBtn.setAttribute('aria-label', prefs.muted ? 'Unmute Sound' : 'Mute Sound');
+      }
+
+      function renderIdleReel(displayNum) {
+        const itemH = getItemHeight();
+        const centerOffset = getCenterOffset();
+        const beforeNum = randomExcluding([displayNum]);
+        const afterNum = randomExcluding([displayNum]);
+
+        reelStrip.innerHTML = '';
+        [beforeNum, displayNum, afterNum].forEach(function (num) {
+          const div = document.createElement('div');
+          div.className = 'reel-item';
+          div.textContent = String(num);
+          reelStrip.appendChild(div);
+        });
+
+        const targetY = centerOffset - itemH;
+        reelStrip.style.transform = 'translate3d(0, ' + targetY + 'px, 0)';
+      }
+
+      function applyRange() {
+        let minVal = parseInt(minInput.value, 10);
+        let maxVal = parseInt(maxInput.value, 10);
+        if (!Number.isFinite(minVal)) minVal = 1;
+        if (!Number.isFinite(maxVal)) maxVal = 20;
+
+        minVal = Math.max(-999, Math.min(999, minVal));
+        maxVal = Math.max(minVal, Math.min(999, maxVal));
+
+        const rangeChanged = minVal !== prefs.min || maxVal !== prefs.max;
+
+        prefs.min = minVal;
+        prefs.max = maxVal;
+        minInput.value = String(minVal);
+        maxInput.value = String(maxVal);
+
+        if (rangeChanged) {
+          prefs.picked = [];
+          currentWinner = null;
+          reelWindow.classList.remove('is-win');
+        }
+
+        savePrefs();
+        updatePoolUI();
+
+        if (!isSpinning) {
+          renderIdleReel(currentWinner !== null ? currentWinner : prefs.min);
+        }
+      }
+
+      // Smooth cubic ease-out with subtle elastic overshoot bounce
+      function easeOutBack(t) {
+        const c1 = 1.35;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+      }
+
+      // ============================================================
+      // SLOT-MACHINE SPIN ANIMATION (requestAnimationFrame)
+      // ============================================================
+      function spin() {
+        if (isSpinning) return;
+        applyRange();
+        ensureAudio();
+
+        let winner;
+        if (prefs.noRepeats) {
+          let remaining = getRemainingPool();
+          if (remaining.length === 0) {
+            prefs.picked = [];
+            remaining = getRemainingPool();
+            updatePoolUI();
+          }
+          winner = remaining[Math.floor(Math.random() * remaining.length)];
+        } else {
+          winner = randomInRange();
+        }
+
+        isSpinning = true;
+        spinBtn.disabled = true;
+        spinBtn.textContent = 'SPINNING...';
+        reelWindow.classList.remove('is-win');
+
+        const itemH = getItemHeight();
+        const centerOffset = getCenterOffset();
+
+        // Build vertical strip of random numbers ending with winner + trailing buffers,
+        // guaranteeing no two adjacent numbers are ever the same (when max > min).
+        const spinCount = 34;
+        const startNum = currentWinner !== null ? currentWinner : prefs.min;
+        const leadBuffer = randomExcluding([startNum]);
+        const numbers = [leadBuffer, startNum];
+
+        for (let i = 0; i < spinCount - 1; i++) {
+          const prev = numbers[numbers.length - 1];
+          const isSlotBeforeWinner = i === spinCount - 2;
+          if (isSlotBeforeWinner) {
+            // Exclude both the preceding slot and the winning number
+            numbers.push(randomExcluding([prev, winner]));
+          } else {
+            numbers.push(randomExcluding([prev]));
+          }
+        }
+        const winnerIndex = numbers.length;
+        numbers.push(winner);
+        const trail1 = randomExcluding([winner]);
+        const trail2 = randomExcluding([trail1]);
+        numbers.push(trail1);
+        numbers.push(trail2);
+
+        reelStrip.innerHTML = '';
+        const itemEls = numbers.map(function (num) {
+          const div = document.createElement('div');
+          div.className = 'reel-item';
+          div.textContent = String(num);
+          reelStrip.appendChild(div);
+          return div;
+        });
+
+        const startIndex = 1;
+        const startY = centerOffset - startIndex * itemH;
+        const endY = centerOffset - winnerIndex * itemH;
+        const distance = endY - startY;
+
+        reelStrip.style.transform = 'translate3d(0, ' + startY + 'px, 0)';
+
+        const duration = 2600;
+        const startTime = performance.now();
+        let lastTickIndex = startIndex;
+
+        function frame(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(1, elapsed / duration);
+          const eased = easeOutBack(progress);
+          const currentY = startY + distance * eased;
+
+          reelStrip.style.transform = 'translate3d(0, ' + currentY + 'px, 0)';
+
+          // Synchronized mechanical tick each time a number passes the center line
+          const approxIndex = Math.round((centerOffset - currentY) / itemH);
+          if (approxIndex !== lastTickIndex && approxIndex >= startIndex && approxIndex <= winnerIndex) {
+            lastTickIndex = approxIndex;
+            const pitch = 660 - progress * 220;
+            playTick(pitch);
+          }
+
+          if (progress < 1) {
+            requestAnimationFrame(frame);
+          } else {
+            reelStrip.style.transform = 'translate3d(0, ' + endY + 'px, 0)';
+            currentWinner = winner;
+            itemEls[winnerIndex].classList.add('is-winner');
+            reelWindow.classList.add('is-win');
+            playWinChime();
+
+            if (prefs.noRepeats && prefs.picked.indexOf(winner) === -1) {
+              prefs.picked.push(winner);
+              savePrefs();
+            }
+            updatePoolUI();
+
+            isSpinning = false;
+            spinBtn.disabled = false;
+            spinBtn.textContent = 'SPIN';
+          }
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      // ============================================================
+      // EVENT LISTENERS
+      // ============================================================
+      spinBtn.addEventListener('click', spin);
+
+      noRepeatsBtn.addEventListener('click', function () {
+        prefs.noRepeats = !prefs.noRepeats;
+        savePrefs();
+        updatePoolUI();
+      });
+
+      resetBtn.addEventListener('click', function () {
+        if (isSpinning) return;
+        resetPool();
+      });
+
+      muteBtn.addEventListener('click', function () {
+        prefs.muted = !prefs.muted;
+        savePrefs();
+        updateMuteUI();
+        if (!prefs.muted) playTick(620);
+      });
+
+      minInput.addEventListener('change', applyRange);
+      maxInput.addEventListener('change', applyRange);
+
+      window.addEventListener('keydown', function (e) {
+        if (document.activeElement === minInput || document.activeElement === maxInput) return;
+        if (e.code === 'Space' || e.code === 'Enter') {
+          e.preventDefault();
+          spin();
+        }
+      });
+
+      window.addEventListener('resize', function () {
+        if (!isSpinning) {
+          renderIdleReel(currentWinner !== null ? currentWinner : prefs.min);
+        }
+      });
+
+      // ============================================================
+      // BOOTSTRAP
+      // ============================================================
+      loadPrefs();
+      minInput.value = String(prefs.min);
+      maxInput.value = String(prefs.max);
+      updateMuteUI();
+      updatePoolUI();
+      renderIdleReel(prefs.min);
+    })();
+  </script>
+</body>
+</html>
