@@ -6,20 +6,22 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Routine" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#0d1117" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
   <title>Daily Routine Tracker</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-hover: #273449;
-      --border: #334155;
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-elevated: #1c222b;
+      --surface-hover: #1c222b;
+      --border: #30363d;
+      --text: #f0f6fc;
+      --text-muted: #8b949e;
       --accent: #38bdf8;
       --accent-dim: rgba(56, 189, 248, 0.14);
-      --green: #22c55e;
-      --green-dim: rgba(34, 197, 94, 0.14);
+      --green: #10b981;
+      --green-dim: rgba(16, 185, 129, 0.14);
       --amber: #f59e0b;
       --radius: 14px;
     }
@@ -32,38 +34,74 @@
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.5;
       min-height: 100dvh;
-      padding: env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 96px);
+      padding: max(14px, env(safe-area-inset-top)) 14px calc(env(safe-area-inset-bottom) + 96px);
     }
 
     .container {
       max-width: 980px;
       margin: 0 auto;
-      padding-top: 20px;
     }
 
-    header {
+    .topbar {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 12px;
+      margin-bottom: 14px;
     }
 
-    .title-group h1 {
-      font-size: 1.5rem;
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 1.15rem;
       font-weight: 700;
-      letter-spacing: -0.02em;
+      flex-shrink: 0;
+      transition: transform 0.1s ease, border-color 0.15s ease;
     }
 
-    .title-group p {
+    .back-link:active { transform: scale(0.92); }
+    .back-link:hover { border-color: var(--green); }
+
+    .topbar-center {
+      text-align: center;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .topbar-center h1 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .topbar-center p {
       color: var(--text-muted);
-      font-size: 0.9rem;
+      font-size: 0.78rem;
+    }
+
+    .sub-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-bottom: 14px;
     }
 
     .header-actions {
@@ -94,7 +132,7 @@
 
     .btn-primary {
       background: var(--accent);
-      color: #0f172a;
+      color: #0d1117;
       border-color: var(--accent);
     }
 
@@ -380,7 +418,7 @@
       padding: 0 12px 12px;
       border-top: 1px solid rgba(51, 65, 85, 0.7);
       margin-top: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(13, 17, 23, 0.55);
     }
 
     .task.expanded .task-guide {
@@ -478,7 +516,7 @@
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(15, 23, 42, 0.95);
+      background: rgba(13, 17, 23, 0.95);
       backdrop-filter: blur(10px);
       border-top: 1px solid var(--border);
       padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px);
@@ -524,14 +562,15 @@
 </head>
 <body>
   <div class="container">
-    <header>
-      <div class="title-group">
-        <h1>Daily Routine Tracker</h1>
+    <header class="topbar">
+      <a href="index.html" class="back-link" aria-label="Back to My Apps" title="Back">←</a>
+      <div class="topbar-center">
+        <h1>Training</h1>
         <p id="today-date">Rings • Wrist Rehab • Pelvic Floor</p>
       </div>
       <div class="header-actions">
-        <button class="btn" id="jump-today-btn" type="button">Today</button>
-        <button class="btn" id="reset-day-btn" type="button">Reset Day</button>
+        <button class="btn btn-sm" id="jump-today-btn" type="button">Today</button>
+        <button class="btn btn-sm" id="reset-day-btn" type="button">Reset</button>
       </div>
     </header>
 

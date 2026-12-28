@@ -94,21 +94,20 @@
     .back-link {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      min-height: 44px;
-      padding: 0 12px;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-elevated);
       color: var(--text);
       text-decoration: none;
-      font-size: 0.86rem;
+      font-size: 1.15rem;
       font-weight: 700;
-      white-space: nowrap;
       transition: transform 0.1s ease, border-color 0.15s ease;
     }
 
-    .back-link:active { transform: scale(0.94); }
+    .back-link:active { transform: scale(0.92); }
     .back-link:hover { border-color: var(--cyan); }
 
     .app-title {
@@ -120,23 +119,19 @@
     }
 
     .topbar-spacer {
-      width: 44px;
-      height: 44px;
+      width: 40px;
+      height: 40px;
       flex-shrink: 0;
     }
 
     /* ============================================================
        VIEWS / SCREENS
     ============================================================ */
-    .topbar {
+    .screen {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 8px 12px;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeIn 0.2s ease;
     }
 
     .screen.hidden {
@@ -648,7 +643,7 @@
   <main class="app">
     <!-- Top Bar -->
     <header class="topbar">
-      <a href="index.html" class="back-link" aria-label="Back to Launcher">← Launcher</a>
+      <a href="index.html" class="back-link" aria-label="Back to My Apps" title="Back">←</a>
       <h1 class="app-title">Spy Game</h1>
       <div class="topbar-spacer" aria-hidden="true"></div>
     </header>

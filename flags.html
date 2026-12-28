@@ -2,7 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Red Flags" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
   <title>Red Flags — The Date Deck</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -22,9 +27,63 @@
     }
 
     body {
-      font-family: var(--font-sans);
-      background-color: #0b0e14;
-      background-image:
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: #0d1117;
+      color: #f0f6fc;
+      min-height: 100dvh;
+      padding: max(14px, env(safe-area-inset-top)) 14px max(28px, env(safe-area-inset-bottom));
+    }
+
+    .topbar {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 14px;
+      padding: 8px 12px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid #30363d;
+      background: #1c222b;
+      color: #f0f6fc;
+      text-decoration: none;
+      font-size: 1.15rem;
+      font-weight: 700;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .back-link:active { transform: scale(0.92); }
+    .back-link:hover { border-color: #ef4444; }
+
+    .topbar-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid #30363d;
+      background: #1c222b;
+      color: #f0f6fc;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .topbar-btn:active { transform: scale(0.92); }
+    .topbar-btn:hover { border-color: #ef4444; }
+
     /* 3D Card Flip Perspective & Transitions (iOS Safari / WebKit safe) */
     .card-scene {
       perspective: 1200px;
@@ -142,44 +201,33 @@
 <body class="flex flex-col justify-between antialiased selection:bg-red-600 selection:text-white">
 
   <!-- TOP HEADER -->
-  <header class="w-full max-w-md mx-auto px-5 pt-5 pb-3 flex items-center justify-between">
-    <div class="flex items-center gap-2.5">
-      <!-- Inline Red Flag SVG Icon -->
-      <div class="w-10 h-10 rounded-2xl bg-red-600/20 border border-red-500/30 flex items-center justify-center shadow-lg shadow-red-900/20">
-        <svg class="w-5 h-5 text-red-500" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M4 2a1 1 0 0 1 1 1v1h13.382a1 1 0 0 1 .894 1.447L17.276 9.5l2 4.053A1 1 0 0 1 18.382 15H5v6a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1Z"/>
-        </svg>
-      </div>
-      <div>
-        <h1 class="text-lg font-extrabold tracking-tight text-white leading-none">RED FLAGS</h1>
-        <p class="text-[11px] font-semibold uppercase tracking-widest text-red-400 mt-1">The Date Deck</p>
-      </div>
+  <header class="topbar">
+    <a href="index.html" class="back-link" aria-label="Back to My Apps" title="Back">←</a>
+    <div class="text-center">
+      <h1 class="text-[1.05rem] font-extrabold tracking-tight text-[#f0f6fc] leading-tight">Red Flags</h1>
     </div>
-
-    <!-- Header Action Buttons -->
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-1.5">
       <button
         id="openHistoryBtn"
         type="button"
-        class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/70 text-slate-200 transition flex items-center justify-center"
+        class="topbar-btn"
         title="View drawn history"
         aria-label="View drawn history"
       >
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
           <path d="M3 3v5h5" />
           <path d="M12 7v5l4 2" />
         </svg>
       </button>
-
       <button
         id="openEditBtn"
         type="button"
-        class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/70 text-slate-200 transition flex items-center justify-center"
+        class="topbar-btn"
         title="Edit or paste full deck"
         aria-label="Edit or paste full deck"
       >
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 20h9" />
           <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
         </svg>
@@ -188,8 +236,8 @@
   </header>
 
   <!-- STATUS BAR: Deck Counter & Reshuffle -->
-  <div class="w-full max-w-md mx-auto px-5 py-1 flex items-center justify-between gap-3">
-    <div class="flex items-center gap-2 bg-slate-900/80 border border-slate-800 px-3.5 py-1.5 rounded-full">
+  <div class="w-full max-w-[480px] mx-auto px-0 py-1 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2 bg-[#161b22] border border-[#30363d] px-3.5 py-1.5 rounded-full">
       <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse" id="deckStatusDot"></span>
       <span id="remainingText" class="text-xs font-bold tracking-wide text-slate-200">25 / 25 remaining</span>
     </div>
@@ -197,7 +245,7 @@
     <button
       id="reshuffleBtn"
       type="button"
-      class="text-xs font-semibold text-slate-300 hover:text-white bg-slate-800/60 hover:bg-slate-800 active:scale-95 border border-slate-700/60 px-3 py-1.5 rounded-full transition flex items-center gap-1.5"
+      class="text-xs font-semibold text-slate-300 hover:text-white bg-[#161b22] hover:bg-[#1c222b] active:scale-95 border border-[#30363d] px-3 py-1.5 rounded-full transition flex items-center gap-1.5"
     >
       <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <polyline points="16 3 21 3 21 8"></polyline>
@@ -211,7 +259,7 @@
   </div>
 
   <!-- MAIN CARD STAGE -->
-  <main class="flex-1 min-h-0 w-full max-w-md mx-auto px-5 py-3 flex flex-col items-center justify-center gap-4">
+  <main class="flex-1 min-h-0 w-full max-w-[480px] mx-auto px-0 py-3 flex flex-col items-center justify-center gap-4">
     <div class="relative w-full h-[50dvh] max-h-[460px] min-h-[280px] card-scene">
       <!-- Decorative stacked deck shadows underneath -->
       <div class="absolute inset-0 rounded-[1.5rem] bg-slate-800/50 border border-slate-700/40 translate-y-2.5 translate-x-1.5 rotate-[2deg] pointer-events-none"></div>
@@ -296,7 +344,7 @@
   </main>
 
   <!-- BOTTOM THUMB-FRIENDLY CONTROLS -->
-  <footer class="w-full max-w-md mx-auto px-5 pb-6 pt-2 shrink-0 relative z-10">
+  <footer class="w-full max-w-[480px] mx-auto px-0 pb-6 pt-2 shrink-0 relative z-10">
     <button
       id="drawBtn"
       type="button"
@@ -322,7 +370,7 @@
   <!-- HISTORY DRAWER MODAL -->
   <div id="historyModal" class="fixed inset-0 z-40 hidden">
     <div id="historyBackdrop" class="modal-backdrop absolute inset-0 bg-black/70 backdrop-blur-sm opacity-0"></div>
-    <div id="historySheet" class="modal-sheet absolute bottom-0 left-0 right-0 max-w-md mx-auto bg-[#131823] border-t border-slate-700/80 rounded-t-3xl p-5 max-h-[80dvh] flex flex-col translate-y-full shadow-2xl">
+    <div id="historySheet" class="modal-sheet absolute bottom-0 left-0 right-0 max-w-md mx-auto bg-[#161b22] border-t border-[#30363d] rounded-t-3xl p-5 max-h-[80dvh] flex flex-col translate-y-full shadow-2xl">
       <div class="w-10 h-1 rounded-full bg-slate-600/80 mx-auto mb-4"></div>
       <div class="flex items-center justify-between mb-4">
         <div>
@@ -345,7 +393,7 @@
   <!-- EDIT / PASTE FULL DECK MODAL -->
   <div id="editModal" class="fixed inset-0 z-40 hidden">
     <div id="editBackdrop" class="modal-backdrop absolute inset-0 bg-black/70 backdrop-blur-sm opacity-0"></div>
-    <div id="editSheet" class="modal-sheet absolute bottom-0 left-0 right-0 max-w-md mx-auto bg-[#131823] border-t border-slate-700/80 rounded-t-3xl p-5 max-h-[88dvh] flex flex-col translate-y-full shadow-2xl">
+    <div id="editSheet" class="modal-sheet absolute bottom-0 left-0 right-0 max-w-md mx-auto bg-[#161b22] border-t border-[#30363d] rounded-t-3xl p-5 max-h-[88dvh] flex flex-col translate-y-full shadow-2xl">
       <div class="w-10 h-1 rounded-full bg-slate-600/80 mx-auto mb-4"></div>
       <div class="flex items-center justify-between mb-2">
         <div>

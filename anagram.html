@@ -2,71 +2,175 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Anagram Wheel - Drag & Swipe</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1117">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Anagram">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
+  <title>Anagram Wheel</title>
   <style>
-    * { 
-      box-sizing: border-box; 
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-elevated: #1c222b;
+      --border: #30363d;
+      --text: #f0f6fc;
+      --text-muted: #8b949e;
+      --accent: #8b5cf6;
+      --accent-bright: #a78bfa;
+      --accent-glow: rgba(139, 92, 246, 0.35);
     }
-    body {
-      background: #121214;
-      color: #f0f0f5;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      min-height: 100vh;
+
+    * {
+      box-sizing: border-box;
       margin: 0;
-      padding: 20px;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
       touch-action: manipulation;
       user-select: none;
       -webkit-user-select: none;
       overscroll-behavior: none;
     }
-    h1 { margin: 10px 0 15px; font-size: 1.6rem; text-align: center; color: #a5b4fc; }
-    
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: max(14px, env(safe-area-inset-top)) 14px max(28px, env(safe-area-inset-bottom));
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 12px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 1.15rem;
+      font-weight: 700;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .back-link:active { transform: scale(0.92); }
+    .back-link:hover { border-color: var(--accent); }
+
+    .app-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .topbar-spacer {
+      width: 40px;
+      height: 40px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
     .input-section {
       display: flex;
       gap: 8px;
-      margin-bottom: 15px;
       width: 100%;
-      max-width: 320px;
     }
+
     input[type="text"] {
       flex: 1;
-      padding: 12px;
+      height: 46px;
+      padding: 0 14px;
       border-radius: 12px;
-      border: 1px solid #333;
-      background: #1a1a1e;
-      color: #fff;
-      font-size: 1.1rem;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: 700;
       text-transform: uppercase;
       text-align: center;
+      letter-spacing: 0.08em;
       outline: none;
       user-select: text;
       -webkit-user-select: text;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
     button {
-      padding: 12px 16px;
+      height: 46px;
+      padding: 0 18px;
       border-radius: 12px;
-      border: none;
-      background: #6366f1;
-      color: #fff;
-      font-weight: bold;
-      font-size: 1rem;
+      border: 1px solid transparent;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.96rem;
       cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
     }
-    .btn-secondary { background: #27272a; color: #e4e4e7; }
-    
+
+    button:active { transform: scale(0.95); }
+
+    .btn-secondary {
+      width: 100%;
+      background: var(--surface-elevated);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover { border-color: var(--accent); }
+
     .wheel-container {
       position: relative;
       width: 280px;
       height: 280px;
-      margin: 10px auto 25px;
+      margin: 4px auto;
       border-radius: 50%;
-      background: #1a1a1e;
-      border: 2px dashed #27272a;
+      background: var(--bg);
+      border: 2px dashed var(--border);
       touch-action: none;
       -webkit-touch-callout: none;
     }
@@ -82,85 +186,90 @@
     }
 
     line {
-      stroke: #818cf8;
+      stroke: var(--accent-bright);
       stroke-width: 8;
       stroke-linecap: round;
-      opacity: 0.8;
+      opacity: 0.85;
     }
-    
+
     .letter-btn {
       position: absolute;
       width: 52px;
       height: 52px;
       border-radius: 50%;
-      background: #312e81;
-      color: white;
+      background: #2e1065;
+      color: var(--text);
       font-size: 1.4rem;
-      font-weight: bold;
+      font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-      border: 2px solid #4f46e5;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+      border: 2px solid var(--accent);
       z-index: 2;
       transition: background 0.15s, transform 0.15s, border-color 0.15s;
     }
-    
+
     .letter-btn.selected {
-      background: #6366f1;
-      border-color: #a5b4fc;
+      background: var(--accent);
+      border-color: #ddd6fe;
       transform: translate(-50%, -50%) scale(1.15) !important;
-      box-shadow: 0 0 15px rgba(99, 102, 241, 0.6);
+      box-shadow: 0 0 18px var(--accent-glow);
     }
-    
+
     .output-section {
       text-align: center;
       width: 100%;
-      max-width: 320px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
-    
+
     .word-display {
-      font-size: 2.2rem;
-      font-weight: bold;
+      font-size: 2.1rem;
+      font-weight: 900;
       letter-spacing: 4px;
-      min-height: 3.2rem;
-      line-height: 3.2rem;
-      color: #38bdf8;
-      background: #1a1a1e;
+      min-height: 3.4rem;
+      line-height: 3.4rem;
+      color: var(--accent-bright);
+      background: var(--bg);
       border-radius: 12px;
-      padding: 0 10px;
-      margin-bottom: 15px;
-      border: 1px solid #27272a;
+      padding: 0 12px;
+      border: 1px solid var(--border);
     }
 
     .instructions {
-      font-size: 0.85rem;
-      color: #71717a;
-      margin-bottom: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
       text-align: center;
     }
   </style>
 </head>
 <body>
+  <main class="app">
+    <header class="topbar">
+      <a href="index.html" class="back-link" aria-label="Back to My Apps" title="Back">←</a>
+      <span class="app-title">Anagram Wheel</span>
+      <div class="topbar-spacer" aria-hidden="true"></div>
+    </header>
 
-  <h1>Anagram Wheel</h1>
-
-  <div class="input-section">
-    <input type="text" id="lettersInput" placeholder="TYPE LETTERS" maxlength="12" value="TRAIN">
-    <button onclick="buildWheel()">Go</button>
-  </div>
-
-  <div class="instructions">Drag across letters to spell a word</div>
-
-  <div class="wheel-container" id="wheel">
-    <svg class="line-overlay" id="svgLines"></svg>
-  </div>
-
-  <div class="output-section">
-    <div class="word-display" id="wordDisplay">_</div>
-    <button class="btn-secondary" onclick="shuffleWheel()">🔀 Shuffle</button>
-  </div>
+    <section class="card">
+      <div class="input-section">
+        <input type="text" id="lettersInput" placeholder="TYPE LETTERS" maxlength="12" value="TRAIN">
+        <button onclick="buildWheel()">Go</button>
+      </div>
+      <div class="instructions">Drag across letters to spell a word</div>
+      <div class="wheel-container" id="wheel">
+        <svg class="line-overlay" id="svgLines"></svg>
+      </div>
+      <div class="output-section">
+        <div class="word-display" id="wordDisplay">_</div>
+        <button class="btn-secondary" onclick="shuffleWheel()">🔀 Shuffle</button>
+      </div>
+    </section>
+  </main>
 
   <script>
     let currentLetters = [];

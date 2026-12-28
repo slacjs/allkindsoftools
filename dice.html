@@ -65,16 +65,16 @@
     body {
       display: flex;
       justify-content: center;
-      align-items: center;
-      padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+      align-items: flex-start;
+      padding: max(14px, env(safe-area-inset-top)) 14px max(28px, env(safe-area-inset-bottom));
     }
 
     .app {
       width: 100%;
-      max-width: 520px;
+      max-width: 480px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
     /* ============================================================
@@ -88,21 +88,21 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 10px 12px;
+      padding: 8px 12px;
     }
 
     .back-link {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-elevated);
       color: var(--text);
       text-decoration: none;
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: 700;
       transition: transform 0.1s ease, border-color 0.15s ease;
     }
@@ -118,8 +118,8 @@
     }
 
     .mute-btn {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-elevated);
